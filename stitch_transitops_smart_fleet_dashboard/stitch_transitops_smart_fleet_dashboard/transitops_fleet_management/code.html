@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TransitOps | Vehicle Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-container": "#2563eb",
+                    "primary": "#004ac6",
+                    "surface-container-low": "#f3f3fe",
+                    "surface-container-high": "#e7e7f3",
+                    "surface-bright": "#faf8ff",
+                    "on-primary-fixed": "#00174b",
+                    "on-primary-fixed-variant": "#003ea8",
+                    "on-secondary": "#ffffff",
+                    "surface-tint": "#0053db",
+                    "primary-fixed-dim": "#b4c5ff",
+                    "secondary-fixed": "#dae2fd",
+                    "on-tertiary-fixed": "#360f00",
+                    "on-tertiary": "#ffffff",
+                    "on-tertiary-fixed-variant": "#7d2d00",
+                    "error-container": "#ffdad6",
+                    "on-tertiary-container": "#ffede6",
+                    "inverse-surface": "#2e3039",
+                    "background": "#faf8ff",
+                    "on-error-container": "#93000a",
+                    "on-secondary-fixed": "#131b2e",
+                    "surface-container-highest": "#e1e2ed",
+                    "tertiary-fixed": "#ffdbcd",
+                    "on-surface-variant": "#434655",
+                    "inverse-primary": "#b4c5ff",
+                    "tertiary-container": "#bc4800",
+                    "tertiary": "#943700",
+                    "tertiary-fixed-dim": "#ffb596",
+                    "surface-container": "#ededf9",
+                    "surface-dim": "#d9d9e5",
+                    "outline": "#737686",
+                    "surface-container-lowest": "#ffffff",
+                    "on-primary-container": "#eeefff",
+                    "on-primary": "#ffffff",
+                    "primary-fixed": "#dbe1ff",
+                    "on-secondary-fixed-variant": "#3f465c",
+                    "on-surface": "#191b23",
+                    "outline-variant": "#c3c6d7",
+                    "surface-variant": "#e1e2ed",
+                    "error": "#ba1a1a",
+                    "secondary": "#565e74",
+                    "inverse-on-surface": "#f0f0fb",
+                    "surface": "#faf8ff",
+                    "on-background": "#191b23",
+                    "on-secondary-container": "#5c647a",
+                    "secondary-container": "#dae2fd",
+                    "on-error": "#ffffff",
+                    "secondary-fixed-dim": "#bec6e0"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "unit": "4px",
+                    "margin-page": "32px",
+                    "gutter": "24px",
+                    "sidebar-width": "260px",
+                    "container-max": "1440px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "mono-sm": ["JetBrains Mono"],
+                    "headline-lg": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "label-md": ["Inter"]
+            },
+            "fontSize": {
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "mono-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0", "fontWeight": "400"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400"}],
+                    "headline-md": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .sidebar-active { position: relative; }
+        .sidebar-active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: #2563eb;
+        }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-on-surface font-body-md text-body-md overflow-x-hidden">
+<!-- Side Navigation Shell -->
+<aside class="fixed left-0 top-0 h-screen w-[260px] bg-[#0F172A] shadow-xl flex flex-col py-unit z-50">
+<div class="px-6 py-8">
+<h1 class="font-headline-md text-headline-md font-bold text-white tracking-tight">TransitOps</h1>
+<p class="text-white/40 text-xs mt-1 uppercase tracking-widest">Enterprise Logistics</p>
+</div>
+<nav class="flex-1 px-4 space-y-1">
+<!-- Dashboard Item -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer active:scale-95 group" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
+<span class="font-medium">Dashboard</span>
+</a>
+<!-- Fleet Item (Active) -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-white border-l-4 border-primary bg-white/5 transition-colors cursor-pointer active:scale-95 group" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="directions_car">directions_car</span>
+<span class="font-medium">Fleet</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer active:scale-95 group" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="person">person</span>
+<span class="font-medium">Drivers</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer active:scale-95 group" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="route">route</span>
+<span class="font-medium">Trips</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer active:scale-95 group" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="build">build</span>
+<span class="font-medium">Maintenance</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer active:scale-95 group" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="local_gas_station">local_gas_station</span>
+<span class="font-medium">Fuel</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer active:scale-95 group" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="payments">payments</span>
+<span class="font-medium">Expenses</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer active:scale-95 group" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="bar_chart">bar_chart</span>
+<span class="font-medium">Reports</span>
+</a>
+</nav>
+<div class="px-4 mt-auto mb-4 space-y-1 pt-4 border-t border-white/10">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer active:scale-95 group" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="notifications">notifications</span>
+<span class="font-medium">Notifications</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer active:scale-95 group" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="settings">settings</span>
+<span class="font-medium">Settings</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-[260px] min-h-screen">
+<!-- Top Bar -->
+<header class="sticky top-0 z-40 h-16 bg-surface/80 backdrop-blur-md border-b border-outline-variant/30 px-gutter flex items-center justify-between">
+<div class="flex items-center gap-4 flex-1">
+<div class="relative max-w-md w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full bg-surface-container-low border-none rounded-lg pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-primary transition-all" placeholder="Search vehicle ID, driver, or route..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="hidden lg:flex flex-col items-end">
+<span class="text-xs font-bold text-on-surface-variant uppercase tracking-tighter">Jan 24, 2024</span>
+<span class="text-[10px] text-primary font-bold">LIVE FEED ACTIVE</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-full hover:bg-surface-container-high transition-all text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-2 rounded-full hover:bg-surface-container-high transition-all text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="dark_mode">dark_mode</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-white font-bold ml-2 cursor-pointer shadow-sm">
+                        JD
+                    </div>
+</div>
+</div>
+</header>
+<!-- Content Canvas -->
+<div class="p-8 space-y-8">
+<!-- Header Section -->
+<div class="flex justify-between items-end">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Fleet Management</h2>
+<p class="text-on-surface-variant mt-1">Manage, track, and analyze your logistics fleet in real-time.</p>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 px-4 py-2.5 bg-white border border-outline-variant rounded-lg font-medium text-sm hover:bg-surface-container-low transition-all">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                        Export Report
+                    </button>
+<button class="flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-lg font-bold text-sm shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                        New Vehicle
+                    </button>
+</div>
+</div>
+<!-- Stats Overview Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+<div class="glass-card p-5 rounded-xl shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<div class="p-2 bg-primary/10 rounded-lg text-primary">
+<span class="material-symbols-outlined">directions_car</span>
+</div>
+<span class="text-xs font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">+4.2%</span>
+</div>
+<p class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Total Fleet</p>
+<h3 class="text-3xl font-display-lg font-bold text-on-surface mt-1">1,248</h3>
+<div class="mt-4 h-1 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[85%]"></div>
+</div>
+</div>
+<div class="glass-card p-5 rounded-xl shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<div class="p-2 bg-green-100 rounded-lg text-green-700">
+<span class="material-symbols-outlined">local_shipping</span>
+</div>
+<span class="text-xs font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">Optimal</span>
+</div>
+<p class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Active Trucks</p>
+<h3 class="text-3xl font-display-lg font-bold text-on-surface mt-1">842</h3>
+<p class="text-xs text-on-surface-variant mt-2">67% Utilization rate</p>
+</div>
+<div class="glass-card p-5 rounded-xl shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<div class="p-2 bg-amber-100 rounded-lg text-amber-700">
+<span class="material-symbols-outlined">build</span>
+</div>
+<span class="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">Urgent</span>
+</div>
+<p class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">In Maintenance</p>
+<h3 class="text-3xl font-display-lg font-bold text-on-surface mt-1">12</h3>
+<p class="text-xs text-on-surface-variant mt-2">3 Vehicles overdue</p>
+</div>
+<div class="glass-card p-5 rounded-xl shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<div class="p-2 bg-blue-100 rounded-lg text-blue-700">
+<span class="material-symbols-outlined">route</span>
+</div>
+<span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Real-time</span>
+</div>
+<p class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">On Road Trips</p>
+<h3 class="text-3xl font-display-lg font-bold text-on-surface mt-1">312</h3>
+<p class="text-xs text-on-surface-variant mt-2">Avg delay &lt; 5 mins</p>
+</div>
+</div>
+<!-- Main Interactive Area: Bento Layout -->
+<div class="grid grid-cols-12 gap-8">
+<!-- Fleet Table Section -->
+<section class="col-span-12 xl:col-span-8 bg-white rounded-xl border border-outline-variant/30 shadow-sm overflow-hidden flex flex-col">
+<div class="p-4 border-b border-outline-variant/30 flex items-center justify-between bg-surface-bright">
+<div class="flex items-center gap-4">
+<h4 class="font-bold text-on-surface">Live Asset List</h4>
+<div class="flex gap-2">
+<select class="bg-white border-outline-variant text-xs rounded-md focus:ring-primary focus:border-primary py-1 px-3">
+<option>All Types</option>
+<option>Truck</option>
+<option>Van</option>
+<option>Sedan</option>
+</select>
+<select class="bg-white border-outline-variant text-xs rounded-md focus:ring-primary focus:border-primary py-1 px-3">
+<option>All Status</option>
+<option>Available</option>
+<option>On Trip</option>
+<option>Maintenance</option>
+</select>
+</div>
+</div>
+<button class="p-1.5 rounded hover:bg-surface-container-high">
+<span class="material-symbols-outlined text-[20px]">filter_list</span>
+</button>
+</div>
+<div class="overflow-x-auto flex-1">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low sticky top-0">
+<tr>
+<th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Registration</th>
+<th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Vehicle Name</th>
+<th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Type</th>
+<th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right">Capacity</th>
+<th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right">Odometer</th>
+<th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Status</th>
+<th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-center">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-high">
+<!-- Row 1 - Focused Truck -->
+<tr class="hover:bg-primary/5 transition-colors cursor-pointer group bg-primary/5">
+<td class="px-4 py-3 font-mono-sm text-primary font-bold">TX-990-21</td>
+<td class="px-4 py-3">
+<div class="flex flex-col">
+<span class="font-bold">Freightliner Cascadia</span>
+<span class="text-[11px] text-on-surface-variant">Logistics Heavy Duty</span>
+</div>
+</td>
+<td class="px-4 py-3">
+<div class="flex items-center gap-1.5 text-xs font-medium py-1 px-2 rounded bg-surface-container-high w-fit">
+<span class="material-symbols-outlined text-[16px]">local_shipping</span>
+                                            Truck
+                                        </div>
+</td>
+<td class="px-4 py-3 text-right font-medium">25,000 kg</td>
+<td class="px-4 py-3 text-right text-xs">42,120 km</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold uppercase tracking-wide">
+<span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span>
+                                            On Trip
+                                        </span>
+</td>
+<td class="px-4 py-3 text-center">
+<div class="flex justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1 hover:text-primary"><span class="material-symbols-outlined text-[18px]">visibility</span></button>
+<button class="p-1 hover:text-primary"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+<button class="p-1 hover:text-error"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer group">
+<td class="px-4 py-3 font-mono-sm text-on-surface-variant">VN-102-LC</td>
+<td class="px-4 py-3 font-bold">Ford Transit 350</td>
+<td class="px-4 py-3">
+<div class="flex items-center gap-1.5 text-xs font-medium py-1 px-2 rounded bg-surface-container-high w-fit">
+<span class="material-symbols-outlined text-[16px]">minor_crash</span>
+                                            Van
+                                        </div>
+</td>
+<td class="px-4 py-3 text-right font-medium">3,500 kg</td>
+<td class="px-4 py-3 text-right text-xs">89,200 km</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-[10px] font-bold uppercase tracking-wide">
+                                            Available
+                                        </span>
+</td>
+<td class="px-4 py-3 text-center">
+<div class="flex justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1 hover:text-primary"><span class="material-symbols-outlined text-[18px]">visibility</span></button>
+<button class="p-1 hover:text-primary"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer group">
+<td class="px-4 py-3 font-mono-sm text-on-surface-variant">SD-445-XX</td>
+<td class="px-4 py-3 font-bold">Toyota Camry Hybrid</td>
+<td class="px-4 py-3">
+<div class="flex items-center gap-1.5 text-xs font-medium py-1 px-2 rounded bg-surface-container-high w-fit">
+<span class="material-symbols-outlined text-[16px]">directions_car</span>
+                                            Sedan
+                                        </div>
+</td>
+<td class="px-4 py-3 text-right font-medium">500 kg</td>
+<td class="px-4 py-3 text-right text-xs">15,430 km</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold uppercase tracking-wide">
+                                            Maintenance
+                                        </span>
+</td>
+<td class="px-4 py-3 text-center">
+<div class="flex justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1 hover:text-primary"><span class="material-symbols-outlined text-[18px]">visibility</span></button>
+<button class="p-1 hover:text-primary"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+</div>
+</td>
+</tr>
+<!-- More Rows -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer group">
+<td class="px-4 py-3 font-mono-sm text-on-surface-variant">TX-002-AZ</td>
+<td class="px-4 py-3 font-bold">Volvo FH16</td>
+<td class="px-4 py-3">
+<div class="flex items-center gap-1.5 text-xs font-medium py-1 px-2 rounded bg-surface-container-high w-fit">
+<span class="material-symbols-outlined text-[16px]">local_shipping</span>
+                                            Truck
+                                        </div>
+</td>
+<td class="px-4 py-3 text-right font-medium">40,000 kg</td>
+<td class="px-4 py-3 text-right text-xs">124,000 km</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold uppercase tracking-wide">
+                                            On Trip
+                                        </span>
+</td>
+<td class="px-4 py-3 text-center">
+<div class="flex justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1 hover:text-primary"><span class="material-symbols-outlined text-[18px]">visibility</span></button>
+<button class="p-1 hover:text-primary"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer group">
+<td class="px-4 py-3 font-mono-sm text-on-surface-variant">VN-988-PP</td>
+<td class="px-4 py-3 font-bold">Mercedes-Benz Sprinter</td>
+<td class="px-4 py-3">
+<div class="flex items-center gap-1.5 text-xs font-medium py-1 px-2 rounded bg-surface-container-high w-fit">
+<span class="material-symbols-outlined text-[16px]">minor_crash</span>
+                                            Van
+                                        </div>
+</td>
+<td class="px-4 py-3 text-right font-medium">4,200 kg</td>
+<td class="px-4 py-3 text-right text-xs">32,500 km</td>
+<td class="px-4 py-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-[10px] font-bold uppercase tracking-wide">
+                                            Available
+                                        </span>
+</td>
+<td class="px-4 py-3 text-center">
+<div class="flex justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1 hover:text-primary"><span class="material-symbols-outlined text-[18px]">visibility</span></button>
+<button class="p-1 hover:text-primary"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-4 border-t border-outline-variant/30 flex items-center justify-between text-xs font-medium text-on-surface-variant bg-surface-bright">
+<span>Showing 1-5 of 1,248 vehicles</span>
+<div class="flex gap-1">
+<button class="px-3 py-1 rounded border border-outline-variant hover:bg-surface-container-high disabled:opacity-50">Previous</button>
+<button class="px-3 py-1 rounded bg-primary text-white">1</button>
+<button class="px-3 py-1 rounded border border-outline-variant hover:bg-surface-container-high">2</button>
+<button class="px-3 py-1 rounded border border-outline-variant hover:bg-surface-container-high">3</button>
+<button class="px-3 py-1 rounded border border-outline-variant hover:bg-surface-container-high">Next</button>
+</div>
+</div>
+</section>
+<!-- Vehicle Details Side View (Selected State) -->
+<aside class="col-span-12 xl:col-span-4 space-y-6">
+<div class="bg-white rounded-xl border border-outline-variant/30 shadow-md overflow-hidden animate-in fade-in slide-in-from-right-4 duration-500">
+<!-- Detail Header -->
+<div class="relative h-32 bg-primary overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-br from-primary to-primary-container opacity-90"></div>
+
+<div class="relative p-6 flex justify-between items-start">
+<div>
+<h5 class="text-white font-bold text-headline-md leading-tight">TX-990-21</h5>
+<p class="text-white/70 text-xs font-mono-sm">Freightliner Cascadia • Heavy Duty</p>
+</div>
+<span class="bg-white/20 backdrop-blur-md text-white text-[10px] px-2 py-1 rounded font-bold border border-white/30">ONLINE</span>
+</div>
+</div>
+<!-- Detail Content -->
+<div class="p-6 space-y-6">
+<!-- High Level Stats -->
+<div class="grid grid-cols-2 gap-4">
+<div class="p-3 bg-surface-container-low rounded-lg border border-outline-variant/20">
+<p class="text-[10px] font-bold text-on-surface-variant uppercase">Current Load</p>
+<p class="text-lg font-bold text-primary">18,200 <span class="text-xs font-normal">kg</span></p>
+</div>
+<div class="p-3 bg-surface-container-low rounded-lg border border-outline-variant/20">
+<p class="text-[10px] font-bold text-on-surface-variant uppercase">Est. Arrival</p>
+<p class="text-lg font-bold text-primary">14:20 <span class="text-xs font-normal">GMT</span></p>
+</div>
+</div>
+<!-- Maintenance History -->
+<section>
+<div class="flex justify-between items-center mb-3">
+<h6 class="text-sm font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">build</span>
+                                        Maintenance History
+                                    </h6>
+<button class="text-xs text-primary font-bold hover:underline">View All</button>
+</div>
+<div class="space-y-3">
+<div class="flex gap-3 items-start border-l-2 border-primary-container/30 pl-4 relative">
+<div class="absolute -left-[5px] top-1 w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(37,99,235,0.5)]"></div>
+<div class="flex-1">
+<p class="text-xs font-bold">Engine Service &amp; Oil Change</p>
+<p class="text-[10px] text-on-surface-variant">Jan 12, 2024 • Mileage 41,500 km</p>
+</div>
+<span class="text-[10px] font-bold text-green-600 bg-green-50 px-1.5 py-0.5 rounded">PASSED</span>
+</div>
+<div class="flex gap-3 items-start border-l-2 border-primary-container/30 pl-4 relative">
+<div class="absolute -left-[5px] top-1 w-2 h-2 rounded-full bg-outline-variant"></div>
+<div class="flex-1">
+<p class="text-xs font-bold">Brake Pad Replacement</p>
+<p class="text-[10px] text-on-surface-variant">Nov 28, 2023 • Mileage 38,200 km</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Fuel Consumption -->
+<section>
+<div class="flex justify-between items-center mb-3">
+<h6 class="text-sm font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">local_gas_station</span>
+                                        Fuel Efficiency
+                                    </h6>
+<span class="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">32.5 L/100km</span>
+</div>
+<div class="h-24 w-full bg-surface-container-lowest rounded-lg border border-outline-variant/20 p-2 relative">
+<!-- Simplified Chart Visualization -->
+<div class="absolute bottom-4 inset-x-4 flex items-end justify-between h-12 gap-1">
+<div class="w-full bg-primary/20 rounded-t h-[40%]"></div>
+<div class="w-full bg-primary/20 rounded-t h-[60%]"></div>
+<div class="w-full bg-primary/20 rounded-t h-[50%]"></div>
+<div class="w-full bg-primary rounded-t h-[80%]"></div>
+<div class="w-full bg-primary/20 rounded-t h-[45%]"></div>
+<div class="w-full bg-primary/20 rounded-t h-[55%]"></div>
+</div>
+<div class="flex justify-between mt-12 text-[9px] text-on-surface-variant uppercase font-bold px-2">
+<span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+</div>
+</div>
+</section>
+<!-- Document Status -->
+<section>
+<h6 class="text-sm font-bold mb-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">description</span>
+                                    Document Status
+                                </h6>
+<div class="grid grid-cols-1 gap-2">
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low border border-outline-variant/20">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-green-600 text-[18px]">verified</span>
+<span class="text-[11px] font-medium">Annual Insurance Policy</span>
+</div>
+<span class="text-[9px] text-on-surface-variant font-bold">Expires: Dec 2024</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded-lg bg-red-50 border border-red-100">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-red-600 text-[18px]">warning</span>
+<span class="text-[11px] font-medium text-red-700">Safety Inspection</span>
+</div>
+<span class="text-[9px] text-red-700 font-bold uppercase">Expires in 3 days</span>
+</div>
+</div>
+</section>
+<!-- Quick Actions -->
+<div class="pt-4 flex gap-2">
+<button class="flex-1 py-2.5 bg-primary text-white text-xs font-bold rounded-lg shadow-md shadow-primary/20 hover:bg-primary-container transition-all">Assign Driver</button>
+<button class="flex-1 py-2.5 bg-white border border-outline-variant text-on-surface text-xs font-bold rounded-lg hover:bg-surface-container-low transition-all">Schedule Service</button>
+</div>
+</div>
+</div>
+<!-- Map/Live Location Widget -->
+<div class="glass-card rounded-xl overflow-hidden border border-outline-variant/30 shadow-sm">
+<div class="p-3 border-b border-outline-variant/30 flex justify-between items-center bg-white/50">
+<span class="text-xs font-bold uppercase tracking-tight flex items-center gap-1.5">
+<span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                                Live Location
+                            </span>
+<span class="text-[10px] text-on-surface-variant">Chicago, IL Transit Hub</span>
+</div>
+<div class="h-48 relative">
+<img class="w-full h-full object-cover grayscale brightness-90" data-alt="A highly detailed, minimalist dark-themed map of Chicago showing arterial logistics routes in primary blue glowing lines against a desaturated gray urban landscape. The visual style is enterprise-grade, clean, and data-driven with micro-markers indicating vehicle positions and warehouse clusters." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhefMQLp4xV8OuIbY8miijZ4TNi9pmZQWTrDEiM-gIuBf1z1Ynne0QNKkOoltCgCOdP5ma968QB1xYxuOd5CPyfEiDbe0-pg9knh0DUOHCLUm0Ny5gERV18sd-cFY8GCPgFYl4CFIjM5aW_GVB78Dqr_pej2CPJmOIvPM9yCkq4FsOBXZUtxPuvnXPzCesgHiqpsFaDywUquTzs9h2JYsgnrdstUdDoUwZd39XXDz4zLyjCtzSGE2PLVlZ2fKB7LZRlRd9xduE9nI"/>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+<div class="relative">
+<div class="absolute -inset-2 bg-primary/30 rounded-full animate-ping"></div>
+<div class="relative bg-primary text-white p-1 rounded-full shadow-lg border-2 border-white">
+<span class="material-symbols-outlined text-[16px]">local_shipping</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</div>
+</main>
+<!-- Contextual FAB -->
+<button class="fixed bottom-8 right-8 w-14 h-14 bg-primary text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-50 group">
+<span class="material-symbols-outlined text-[28px] group-hover:rotate-90 transition-transform duration-300">add</span>
+<!-- Tooltip -->
+<span class="absolute right-16 bg-on-surface text-white text-[10px] font-bold px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap transition-opacity">Quick Dispatch</span>
+</button>
+<script>
+        // Simple micro-interaction for table rows
+        document.querySelectorAll('tbody tr').forEach(row => {
+            row.addEventListener('click', () => {
+                // Remove active classes
+                document.querySelectorAll('tbody tr').forEach(r => r.classList.remove('bg-primary/5'));
+                // Add to current
+                row.classList.add('bg-primary/5');
+                // Trigger a slight animation on the sidebar (logic for visual update only)
+            });
+        });
+    </script>
+</body></html>

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TransitOps - Maintenance Management</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Inter & JetBrains Mono -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Theme Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-low": "#f3f3fe",
+                        "outline": "#737686",
+                        "on-tertiary-container": "#ffede6",
+                        "background": "#faf8ff",
+                        "tertiary-container": "#bc4800",
+                        "on-primary-fixed": "#00174b",
+                        "primary": "#004ac6",
+                        "secondary": "#565e74",
+                        "on-tertiary-fixed": "#360f00",
+                        "surface-container-highest": "#e1e2ed",
+                        "outline-variant": "#c3c6d7",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#bec6e0",
+                        "surface-tint": "#0053db",
+                        "on-tertiary": "#ffffff",
+                        "surface-bright": "#faf8ff",
+                        "on-secondary-fixed-variant": "#3f465c",
+                        "inverse-on-surface": "#f0f0fb",
+                        "tertiary-fixed": "#ffdbcd",
+                        "surface-container": "#ededf9",
+                        "primary-container": "#2563eb",
+                        "inverse-surface": "#2e3039",
+                        "secondary-fixed": "#dae2fd",
+                        "on-surface": "#191b23",
+                        "surface-container-high": "#e7e7f3",
+                        "primary-fixed": "#dbe1ff",
+                        "tertiary": "#943700",
+                        "on-surface-variant": "#434655",
+                        "on-tertiary-fixed-variant": "#7d2d00",
+                        "on-error": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "surface-variant": "#e1e2ed",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "on-secondary-fixed": "#131b2e",
+                        "on-primary": "#ffffff",
+                        "surface": "#faf8ff",
+                        "on-background": "#191b23",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-primary": "#b4c5ff",
+                        "surface-dim": "#d9d9e5",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "on-error-container": "#93000a",
+                        "on-primary-container": "#eeefff",
+                        "secondary-container": "#dae2fd",
+                        "on-secondary-container": "#5c647a",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#ffb596"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "gutter": "24px",
+                        "container-max": "1440px",
+                        "sidebar-width": "260px",
+                        "margin-page": "32px"
+                    },
+                    "fontFamily": {
+                        "mono-sm": ["JetBrains Mono"],
+                        "headline-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "mono-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0", "fontWeight": "400" }],
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* Custom Scrollbar for tables/containers */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748B;
+        }
+        
+        /* Elevation Classes */
+        .elevation-1 {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .elevation-2 {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+        .elevation-3 {
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.3), 0 8px 10px -6px rgba(37, 99, 235, 0.3);
+        }
+        
+        /* Glassmorphism */
+        .glass-widget {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Input Focus Glow */
+        .input-glow:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+            border-color: #3b82f6;
+        }
+        
+        /* Button Primary Gradient */
+        .btn-primary-gradient {
+            background: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 100%), #3b82f6;
+        }
+        .btn-primary-gradient:hover {
+            background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 100%), #2563eb;
+        }
+    </style>
+</head>
+<body class="bg-[#0F172A] text-slate-200 font-body-md antialiased overflow-hidden h-screen flex">
+<!-- SideNavBar (Shared Component) -->
+<aside class="bg-[#0F172A] border-r border-slate-800 fixed left-0 top-0 h-screen w-[260px] shadow-xl z-50 flex flex-col hidden md:flex">
+<!-- Header -->
+<div class="h-16 flex items-center px-6 border-b border-slate-800 shrink-0">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-blue-600 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-white text-xl" style="font-variation-settings: 'FILL' 1;">directions_transit</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-white leading-tight">TransitOps</h1>
+<p class="font-label-md text-[10px] uppercase tracking-widest text-slate-400 font-bold leading-tight">Enterprise Logistics</p>
+</div>
+</div>
+</div>
+<!-- Navigation Tabs -->
+<nav class="flex flex-col h-full py-unit overflow-y-auto mt-4 px-2 gap-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">dashboard</span>
+<span class="font-body-md text-body-md font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">directions_car</span>
+<span class="font-body-md text-body-md font-medium">Fleet</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">person</span>
+<span class="font-body-md text-body-md font-medium">Drivers</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">route</span>
+<span class="font-body-md text-body-md font-medium">Trips</span>
+</a>
+<!-- Active Tab: Maintenance -->
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-white border-l-4 border-blue-500 bg-slate-800/50 cursor-pointer active:scale-95 relative -ml-2 pl-[18px]" href="#">
+<span class="material-symbols-outlined text-xl text-blue-400" style="font-variation-settings: 'FILL' 1;">build</span>
+<span class="font-body-md text-body-md font-medium">Maintenance</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">local_gas_station</span>
+<span class="font-body-md text-body-md font-medium">Fuel</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">payments</span>
+<span class="font-body-md text-body-md font-medium">Expenses</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">bar_chart</span>
+<span class="font-body-md text-body-md font-medium">Reports</span>
+</a>
+<div class="mt-auto mb-4 border-t border-slate-800 pt-4 flex flex-col gap-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="font-body-md text-body-md font-medium flex-1">Notifications</span>
+<span class="bg-blue-600 text-white font-mono-sm text-mono-sm px-2 py-0.5 rounded-full">3</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">settings</span>
+<span class="font-body-md text-body-md font-medium">Settings</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">account_circle</span>
+<span class="font-body-md text-body-md font-medium">Profile</span>
+</a>
+</div>
+</nav>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="flex-1 flex flex-col md:ml-[260px] h-screen overflow-hidden">
+<!-- TopNavBar (Shared Component) -->
+<header class="bg-[#0F172A]/80 backdrop-blur-md sticky top-0 right-0 z-40 w-full border-b border-slate-800 shadow-sm flex justify-between items-center h-16 px-gutter shrink-0">
+<!-- Mobile Menu Toggle (Visible on Mobile) -->
+<button class="md:hidden text-slate-400 hover:bg-slate-800/50 p-2 rounded-full transition-all">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<!-- Context Title -->
+<div class="hidden md:block">
+<h2 class="font-headline-md text-headline-md font-semibold text-white">Maintenance</h2>
+</div>
+<!-- Search -->
+<div class="flex-1 max-w-md mx-4 md:mx-8">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl">search</span>
+<input class="w-full bg-slate-800/50 border border-slate-700 rounded-lg py-2 pl-10 pr-4 font-body-md text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all" placeholder="Search vehicles, logs, or parts..." type="text"/>
+</div>
+</div>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-4">
+<span class="hidden lg:block font-label-md text-label-md text-slate-400">Jan 24, 2024</span>
+<div class="flex items-center gap-2">
+<button class="text-slate-400 hover:bg-slate-800/50 p-2 rounded-full transition-all duration-200">
+<span class="material-symbols-outlined">light_mode</span>
+</button>
+<button class="text-slate-400 hover:bg-slate-800/50 p-2 rounded-full transition-all duration-200 relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 border border-[#0F172A] rounded-full"></span>
+</button>
+</div>
+<div class="w-8 h-8 rounded-full border-2 border-slate-700 bg-slate-800 flex items-center justify-center font-label-md font-bold ml-2 cursor-pointer overflow-hidden">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="A professional headshot of a logistics manager in a modern office setting. The lighting is bright and clean, reflecting a high-tech corporate environment. The person looks focused and approachable." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKrRgRzqLlbLJS21tkhFizPNGadrSM5Ieza8cOFpg1FaUpG9QODxVNl08trRe59O9oDhu-ghLkDdz5VW_OdIVcgMT3UfDojfnFYl3TkuMdRzJcRzLqfxgcSpnS93BqmlZi4kTAVjEXIyTSjCmbP5rvFXBWmm1tm55A7ThLnSgIRzDAL9On6rxiGKgv7tAeS82LH0-74moqGObkWSHixIFBInCnVBw_FK3A7-bT9GrgU-yMJ9W8q2_TzHziN6YVc0jgDB3-aZQ4wcI"/>
+</div>
+</div>
+</header>
+<!-- Canvas -->
+<main class="flex-1 overflow-y-auto p-4 md:p-margin-page bg-[#0F172A]">
+<!-- Page Header & Actions -->
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+<div>
+<h1 class="font-headline-lg text-headline-lg font-bold text-white">Maintenance Overview</h1>
+<p class="font-body-md text-body-md text-slate-400 mt-1">Manage fleet health, service schedules, and repair logs.</p>
+</div>
+<div class="flex items-center gap-3 w-full sm:w-auto">
+<button class="flex-1 sm:flex-none bg-slate-800 border border-slate-700 text-white px-4 py-2 rounded-lg font-label-md text-label-md font-medium hover:bg-slate-700 transition-colors flex items-center justify-center gap-2 shadow-sm">
+<span class="material-symbols-outlined text-lg">download</span>
+                        Export
+                    </button>
+<button class="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-label-md text-label-md font-medium shadow-sm flex items-center justify-center gap-2 transition-colors">
+<span class="material-symbols-outlined text-lg">add</span>
+                        New Log
+                    </button>
+</div>
+</div>
+<!-- KPI Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+<!-- KPI 1: Upcoming Services -->
+<div class="bg-slate-800/40 border border-slate-700/50 rounded-xl p-5 elevation-1 relative overflow-hidden group">
+<div class="absolute right-0 top-0 w-32 h-32 bg-blue-500/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+<div class="flex justify-between items-start mb-4 relative z-10">
+<div>
+<p class="font-label-md text-[10px] text-slate-400 uppercase tracking-widest font-bold">Upcoming Services</p>
+<h3 class="font-display-lg text-display-lg font-bold text-white mt-1">24</h3>
+</div>
+<div class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">calendar_month</span>
+</div>
+</div>
+<div class="flex items-center gap-2 relative z-10">
+<span class="flex items-center text-red-400 font-label-md text-label-md bg-red-500/10 border border-red-500/20 px-2 py-0.5 rounded font-bold">
+<span class="material-symbols-outlined text-[14px] mr-1">arrow_upward</span>
+                            12%
+                        </span>
+<span class="font-body-md text-body-md text-slate-400 text-sm">vs last week</span>
+</div>
+</div>
+<!-- KPI 2: Completed Services -->
+<div class="bg-slate-800/40 border border-slate-700/50 rounded-xl p-5 elevation-1 relative overflow-hidden group">
+<div class="absolute right-0 top-0 w-32 h-32 bg-emerald-500/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+<div class="flex justify-between items-start mb-4 relative z-10">
+<div>
+<p class="font-label-md text-[10px] text-slate-400 uppercase tracking-widest font-bold">Completed Services</p>
+<h3 class="font-display-lg text-display-lg font-bold text-white mt-1">142</h3>
+</div>
+<div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</div>
+<div class="flex items-center gap-2 relative z-10">
+<span class="flex items-center text-emerald-400 font-label-md text-label-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded font-bold">
+<span class="material-symbols-outlined text-[14px] mr-1">arrow_upward</span>
+                            5%
+                        </span>
+<span class="font-body-md text-body-md text-slate-400 text-sm">vs last month</span>
+</div>
+</div>
+<!-- KPI 3: Total Maintenance Cost -->
+<div class="bg-slate-800/40 border border-slate-700/50 rounded-xl p-5 elevation-1 relative overflow-hidden group">
+<div class="absolute right-0 top-0 w-32 h-32 bg-blue-500/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+<div class="flex justify-between items-start mb-4 relative z-10">
+<div>
+<p class="font-label-md text-[10px] text-slate-400 uppercase tracking-widest font-bold">Total Cost (MTD)</p>
+<h3 class="font-display-lg text-display-lg font-bold text-white mt-1">$42.5k</h3>
+</div>
+<div class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">payments</span>
+</div>
+</div>
+<div class="flex items-center gap-2 relative z-10">
+<span class="flex items-center text-emerald-400 font-label-md text-label-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded font-bold">
+<span class="material-symbols-outlined text-[14px] mr-1">arrow_downward</span>
+                            2.4%
+                        </span>
+<span class="font-body-md text-body-md text-slate-400 text-sm">vs target budget</span>
+</div>
+</div>
+</div>
+<!-- Complex Layout Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- Main Data Area (Spans 2 columns on lg) -->
+<div class="lg:col-span-2 flex flex-col gap-6">
+<!-- Maintenance Logs Table Card -->
+<div class="bg-slate-800/40 border border-slate-700/50 rounded-xl shadow-sm flex flex-col flex-1 overflow-hidden">
+<div class="px-5 py-4 border-b border-slate-700/50 flex justify-between items-center bg-[#0F172A]/40 backdrop-blur sticky top-0 z-10">
+<h3 class="font-headline-md text-headline-md font-bold text-white">Maintenance Logs</h3>
+<div class="flex gap-2">
+<button class="p-1.5 text-slate-400 hover:bg-slate-800/80 rounded-md transition-colors">
+<span class="material-symbols-outlined text-xl">filter_list</span>
+</button>
+<button class="p-1.5 text-slate-400 hover:bg-slate-800/80 rounded-md transition-colors">
+<span class="material-symbols-outlined text-xl">more_vert</span>
+</button>
+</div>
+</div>
+<div class="overflow-x-auto flex-1">
+<table class="w-full text-left border-collapse">
+<thead class="bg-slate-800/80 text-[10px] font-bold text-slate-400 uppercase tracking-widest sticky top-0">
+<tr>
+<th class="px-5 py-4">Vehicle ID</th>
+<th class="px-5 py-4">Service Type</th>
+<th class="px-5 py-4 hidden sm:table-cell">Workshop</th>
+<th class="px-5 py-4 hidden md:table-cell">Date</th>
+<th class="px-5 py-4 text-right">Cost</th>
+<th class="px-5 py-4 text-center">Status</th>
+</tr>
+</thead>
+<tbody class="text-sm text-slate-200 divide-y divide-slate-700/50">
+<tr class="hover:bg-slate-800/80 transition-colors cursor-pointer group">
+<td class="px-5 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-slate-700 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-slate-300 text-sm">local_shipping</span>
+</div>
+<div>
+<div class="font-bold text-white">TRK-1042</div>
+<div class="text-xs text-slate-400">Volvo FH16</div>
+</div>
+</div>
+</td>
+<td class="px-5 py-4">Engine Diagnostic</td>
+<td class="px-5 py-4 hidden sm:table-cell text-slate-400">Internal Bay A</td>
+<td class="px-5 py-4 hidden md:table-cell font-mono-sm text-xs text-slate-400">Oct 24, 2023</td>
+<td class="px-5 py-4 text-right font-mono-sm text-xs">$1,250</td>
+<td class="px-5 py-4 text-center">
+<span class="inline-flex items-center px-2 py-1 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/20">
+                                                IN PROGRESS
+                                            </span>
+</td>
+</tr>
+<tr class="hover:bg-slate-800/80 transition-colors cursor-pointer group">
+<td class="px-5 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-slate-700 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-slate-300 text-sm">directions_bus</span>
+</div>
+<div>
+<div class="font-bold text-white">BUS-089</div>
+<div class="text-xs text-slate-400">Mercedes Sprinter</div>
+</div>
+</div>
+</td>
+<td class="px-5 py-4">Brake Pad Replacement</td>
+<td class="px-5 py-4 hidden sm:table-cell text-slate-400">External - City Garage</td>
+<td class="px-5 py-4 hidden md:table-cell font-mono-sm text-xs text-slate-400">Oct 25, 2023</td>
+<td class="px-5 py-4 text-right font-mono-sm text-xs">$450</td>
+<td class="px-5 py-4 text-center">
+<span class="inline-flex items-center px-2 py-1 rounded-full text-[10px] font-bold bg-slate-700 text-slate-300 border border-slate-600">
+                                                PENDING
+                                            </span>
+</td>
+</tr>
+<tr class="hover:bg-slate-800/80 transition-colors cursor-pointer group">
+<td class="px-5 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-slate-700 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-slate-300 text-sm">local_shipping</span>
+</div>
+<div>
+<div class="font-bold text-white">TRK-2210</div>
+<div class="text-xs text-slate-400">Scania R500</div>
+</div>
+</div>
+</td>
+<td class="px-5 py-4">Routine 50k Mileage</td>
+<td class="px-5 py-4 hidden sm:table-cell text-slate-400">Internal Bay C</td>
+<td class="px-5 py-4 hidden md:table-cell font-mono-sm text-xs text-slate-400">Oct 20, 2023</td>
+<td class="px-5 py-4 text-right font-mono-sm text-xs">$890</td>
+<td class="px-5 py-4 text-center">
+<span class="inline-flex items-center px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/20">
+                                                COMPLETED
+                                            </span>
+</td>
+</tr>
+<tr class="hover:bg-slate-800/80 transition-colors cursor-pointer group">
+<td class="px-5 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-slate-700 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-slate-300 text-sm">airport_shuttle</span>
+</div>
+<div>
+<div class="font-bold text-white">VAN-402</div>
+<div class="text-xs text-slate-400">Ford Transit</div>
+</div>
+</div>
+</td>
+<td class="px-5 py-4">Transmission Fluid</td>
+<td class="px-5 py-4 hidden sm:table-cell text-slate-400">Internal Bay B</td>
+<td class="px-5 py-4 hidden md:table-cell font-mono-sm text-xs text-slate-400">Oct 19, 2023</td>
+<td class="px-5 py-4 text-right font-mono-sm text-xs">$220</td>
+<td class="px-5 py-4 text-center">
+<span class="inline-flex items-center px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/20">
+                                                COMPLETED
+                                            </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="px-5 py-3 border-t border-slate-700/50 bg-slate-800/40 flex items-center justify-between">
+<span class="font-body-md text-sm text-slate-400">Showing 4 of 42 logs</span>
+<div class="flex gap-1">
+<button class="px-3 py-1 border border-slate-700 rounded text-slate-400 hover:bg-slate-700 disabled:opacity-50 text-sm font-medium transition-colors" disabled="">Prev</button>
+<button class="px-3 py-1 border border-slate-700 rounded text-white hover:bg-slate-700 text-sm font-medium transition-colors">Next</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Secondary Area (Sidebar-like on lg) -->
+<div class="flex flex-col gap-6">
+<!-- Service Calendar Widget (Glassmorphism) -->
+<div class="rounded-xl p-6 shadow-sm relative overflow-hidden bg-slate-800/40 border border-slate-700/50">
+<div class="flex justify-between items-center mb-6 relative z-10">
+<h3 class="font-headline-md text-headline-md font-bold text-white">Service Calendar</h3>
+<button class="text-blue-400 hover:bg-blue-500/10 p-1 rounded-full transition-colors">
+<span class="material-symbols-outlined">add_circle</span>
+</button>
+</div>
+<!-- Mini Calendar Header -->
+<div class="flex justify-between items-center mb-4 relative z-10 text-slate-200">
+<button class="hover:bg-slate-700 rounded p-0.5 transition-colors"><span class="material-symbols-outlined text-sm">chevron_left</span></button>
+<span class="font-label-md text-sm font-bold text-white">October 2023</span>
+<button class="hover:bg-slate-700 rounded p-0.5 transition-colors"><span class="material-symbols-outlined text-sm">chevron_right</span></button>
+</div>
+<!-- Upcoming Events List -->
+<div class="space-y-3 relative z-10">
+<div class="bg-slate-800 rounded-lg p-3 border border-slate-700 flex gap-3 hover:bg-slate-700 transition-colors cursor-pointer">
+<div class="flex flex-col items-center justify-center w-12 bg-blue-500/10 rounded text-blue-400 shrink-0">
+<span class="text-[10px] uppercase font-bold tracking-wider">Oct</span>
+<span class="text-lg font-bold">25</span>
+</div>
+<div class="flex-1 min-w-0">
+<h4 class="text-sm font-bold text-white truncate">Fleet Inspection (Q4)</h4>
+<p class="text-xs text-slate-400 truncate mt-0.5">Internal Bay A • 08:00 AM</p>
+</div>
+</div>
+<div class="bg-red-900/20 rounded-lg p-3 border border-red-900/30 flex gap-3 hover:bg-red-900/30 transition-colors cursor-pointer">
+<div class="flex flex-col items-center justify-center w-12 bg-red-900/40 rounded text-red-400 shrink-0">
+<span class="text-[10px] uppercase font-bold tracking-wider">Oct</span>
+<span class="text-lg font-bold">27</span>
+</div>
+<div class="flex-1 min-w-0">
+<h4 class="text-sm font-bold text-white truncate">Urgent: Engine Overhaul</h4>
+<p class="text-xs text-slate-400 truncate mt-0.5">TRK-1042 • External Garage</p>
+</div>
+</div>
+<div class="bg-slate-800 rounded-lg p-3 border border-slate-700 flex gap-3 hover:bg-slate-700 transition-colors cursor-pointer">
+<div class="flex flex-col items-center justify-center w-12 bg-slate-700 rounded text-slate-300 shrink-0">
+<span class="text-[10px] uppercase font-bold tracking-wider">Nov</span>
+<span class="text-lg font-bold">02</span>
+</div>
+<div class="flex-1 min-w-0">
+<h4 class="text-sm font-bold text-white truncate">Routine Tire Rotation</h4>
+<p class="text-xs text-slate-400 truncate mt-0.5">Van Fleet (5 units)</p>
+</div>
+</div>
+</div>
+<button class="w-full mt-6 py-2 text-blue-400 text-sm font-bold hover:underline text-center relative z-10 transition-all">
+                            View Full Calendar
+                        </button>
+</div>
+<!-- Quick Action / Alert Card -->
+<div class="bg-red-900/20 border border-red-900/30 rounded-xl p-5 flex items-start gap-4">
+<div class="text-red-400 mt-0.5 shrink-0 bg-red-900/40 p-2 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">warning</span>
+</div>
+<div>
+<h4 class="text-sm font-bold text-white mb-1">Critical Stock Alert</h4>
+<p class="text-xs text-slate-400 mb-4 leading-relaxed">Heavy-duty brake pads for Scania R-series are below minimum threshold (2 left).</p>
+<button class="bg-red-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-600 transition-colors shadow-sm">
+                                Reorder Parts
+                            </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Floating Action Button (Contextual - Restricted to core action) -->
+<button class="md:hidden fixed bottom-6 right-6 w-14 h-14 bg-blue-600 text-white rounded-full elevation-3 flex items-center justify-center hover:bg-blue-500 transition-transform active:scale-90 z-50 shadow-[0_10px_20px_rgba(37,99,235,0.3)]">
+<span class="material-symbols-outlined text-2xl">add</span>
+</button>
+</body></html>

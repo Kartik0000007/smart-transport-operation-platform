@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TransitOps - Trip Dispatch Wizard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Config Verbatim -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-container": "#1d4ed8",
+                        "primary": "#3b82f6",
+                        "surface-container-low": "#1e293b",
+                        "surface-container-high": "#334155",
+                        "surface-bright": "#0f172a",
+                        "on-primary-fixed": "#eff6ff",
+                        "on-primary-fixed-variant": "#dbeafe",
+                        "on-secondary": "#f8fafc",
+                        "surface-tint": "#60a5fa",
+                        "primary-fixed-dim": "#93c5fd",
+                        "secondary-fixed": "#cbd5e1",
+                        "on-tertiary-fixed": "#fffedd",
+                        "on-tertiary": "#f8fafc",
+                        "on-tertiary-fixed-variant": "#fef08a",
+                        "error-container": "#991b1b",
+                        "on-tertiary-container": "#fef08a",
+                        "inverse-surface": "#f8fafc",
+                        "background": "#0F172A",
+                        "on-error-container": "#fecaca",
+                        "on-secondary-fixed": "#f8fafc",
+                        "surface-container-highest": "#475569",
+                        "tertiary-fixed": "#fde047",
+                        "on-surface-variant": "#94a3b8",
+                        "inverse-primary": "#1e3a8a",
+                        "tertiary-container": "#a16207",
+                        "tertiary": "#eab308",
+                        "tertiary-fixed-dim": "#fef08a",
+                        "surface-container": "#1e293b",
+                        "surface-dim": "#0f172a",
+                        "outline": "#64748b",
+                        "surface-container-lowest": "#020617",
+                        "on-primary-container": "#eff6ff",
+                        "on-primary": "#f8fafc",
+                        "primary-fixed": "#bfdbfe",
+                        "on-secondary-fixed-variant": "#cbd5e1",
+                        "on-surface": "#f8fafc",
+                        "outline-variant": "#475569",
+                        "surface-variant": "#334155",
+                        "error": "#ef4444",
+                        "secondary": "#94a3b8",
+                        "inverse-on-surface": "#0f172a",
+                        "surface": "#0f172a",
+                        "on-background": "#f8fafc",
+                        "on-secondary-container": "#f1f5f9",
+                        "secondary-container": "#475569",
+                        "on-error": "#f8fafc",
+                        "secondary-fixed-dim": "#94a3b8"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "margin-page": "32px",
+                        "gutter": "24px",
+                        "sidebar-width": "260px",
+                        "container-max": "1440px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "mono-sm": ["JetBrains Mono"],
+                        "headline-lg": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "label-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "mono-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "headline-md": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { background-color: #0F172A; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .step-active { color: #3b82f6; font-weight: 600; border-bottom: 2px solid #3b82f6; }
+        .sidebar-item-active { background: rgba(255, 255, 255, 0.05); border-left: 4px solid #3b82f6; color: #ffffff; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #64748B; }
+        .wizard-transition { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body class="flex min-h-screen text-slate-200">
+<!-- FIXED SIDENAVBAR -->
+<aside class="fixed left-0 top-0 h-screen w-[260px] bg-[#0F172A] border-r border-slate-800 flex flex-col py-4 z-50" id="SideNav">
+<div class="px-6 mb-8 mt-4">
+<h1 class="font-headline-md text-headline-md font-bold text-white tracking-tight">TransitOps</h1>
+<p class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Enterprise Logistics</p>
+</div>
+<nav class="flex-1 overflow-y-auto custom-scrollbar space-y-1">
+<!-- Nav Mapping: Trips is ACTIVE -->
+<a class="flex items-center px-6 py-3 text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined mr-3">dashboard</span> Dashboard
+            </a>
+<a class="flex items-center px-6 py-3 text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined mr-3">directions_car</span> Fleet
+            </a>
+<a class="flex items-center px-6 py-3 text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined mr-3">person</span> Drivers
+            </a>
+<a class="flex items-center px-6 py-3 sidebar-item-active font-body-md text-body-md bg-slate-800/50" href="#">
+<span class="material-symbols-outlined mr-3 text-blue-400">route</span> Trips
+            </a>
+<a class="flex items-center px-6 py-3 text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined mr-3">build</span> Maintenance
+            </a>
+<a class="flex items-center px-6 py-3 text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined mr-3">local_gas_station</span> Fuel
+            </a>
+<a class="flex items-center px-6 py-3 text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined mr-3">payments</span> Expenses
+            </a>
+<a class="flex items-center px-6 py-3 text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors cursor-pointer font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined mr-3">bar_chart</span> Reports
+            </a>
+</nav>
+<div class="px-6 py-4 mt-auto border-t border-slate-800">
+<a class="flex items-center text-slate-400 hover:text-white transition-colors mb-4 font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined mr-3">settings</span> Settings
+            </a>
+<div class="flex items-center">
+<img class="w-10 h-10 rounded-full border-2 border-slate-700 object-cover" data-alt="A professional headshot of a logistics manager in a modern office, wearing a dark navy polo with a subtle logo. High-end business portrait photography with soft rim lighting and a blurred high-tech logistics control center background. Clean, professional and corporate aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAG-psLZYbHMjL2GiBSmkZNRvHKZc97HkQG2ubrbOyMtt_U4Jn6UmV1ngIEBu__NcjpOY_LlRO9B57dB8hE9JNKMACmd5oirgGTlMdinbX4iEmsgiiq-Fx_BeqyQTuLo6-4MfSu-LIUu9Il5kjzYBN74cVpxp7rYsR2YbbJjexI_BNpCmJCxL0QUuI0Qz92UT0wC6_o9HWRNecpORalu7mAAKHKcZ3pueDscsKjLvJ3oU-KOnLRJB3wMPH8Spxx32GXL9UwVeqVLbQ"/>
+<div class="ml-3">
+<p class="text-sm font-semibold text-white">Alex Chen</p>
+<p class="text-xs text-slate-400">Head Dispatcher</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- MAIN CONTENT AREA -->
+<main class="ml-[260px] flex-1 flex flex-col min-h-screen relative">
+<!-- TOP NAVBAR -->
+<header class="sticky top-0 z-40 h-16 bg-[#0F172A]/80 backdrop-blur-md border-b border-slate-800 flex justify-between items-center px-gutter">
+<div class="flex items-center flex-1 max-w-xl">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+<input class="w-full bg-slate-800/50 border border-slate-700 text-white rounded-lg pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-blue-500/50 transition-all outline-none placeholder:text-slate-500" placeholder="Search trips, vehicles, or drivers..." type="text"/>
+</div>
+</div>
+<div class="flex items-center space-x-6 ml-gutter">
+<span class="text-slate-400 font-label-md text-label-md uppercase tracking-wide">Jan 24, 2024</span>
+<button class="relative text-slate-300 hover:bg-slate-800 p-2 rounded-full transition-all">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-[#0F172A]"></span>
+</button>
+<button class="text-slate-300 hover:bg-slate-800 p-2 rounded-full transition-all">
+<span class="material-symbols-outlined">light_mode</span>
+</button>
+</div>
+</header>
+<!-- PAGE CONTENT -->
+<div class="p-8 max-w-7xl mx-auto w-full">
+<!-- HEADER & ACTIONS -->
+<div class="flex justify-between items-end mb-8">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-white">Create New Trip</h2>
+<p class="text-slate-400 mt-1">Configure logistics, assign assets, and dispatch in real-time.</p>
+</div>
+<div class="flex space-x-3">
+<button class="px-4 py-2 border border-slate-700 rounded-lg text-white font-semibold hover:bg-slate-800 transition-all">Save as Draft</button>
+<button class="px-6 py-2 bg-blue-600 text-white rounded-lg font-bold shadow-lg shadow-blue-600/30 hover:scale-[1.02] active:scale-95 transition-all" id="dispatch-btn">Dispatch Now</button>
+</div>
+</div>
+<!-- BENTO GRID LAYOUT FOR WIZARD -->
+<div class="grid grid-cols-12 gap-6 items-start">
+<!-- WIZARD PROGRESS (Left Column) -->
+<div class="col-span-12 lg:col-span-3">
+<div class="bg-slate-800/40 border border-slate-700/50 rounded-xl p-6 shadow-sm">
+<h3 class="font-label-md text-label-md text-slate-400 uppercase mb-6 tracking-widest">Workflow Progress</h3>
+<div class="space-y-8 relative">
+<!-- Connector Line -->
+<div class="absolute left-[15px] top-2 bottom-2 w-0.5 bg-slate-700"></div>
+<div class="relative flex items-center group cursor-pointer" onclick="goToStep(1)">
+<div class="w-8 h-8 rounded-full flex items-center justify-center z-10 transition-colors bg-blue-600 text-white shadow-[0_0_12px_rgba(37,99,235,0.3)]" id="step-node-1">1</div>
+<div class="ml-4">
+<p class="text-sm font-bold text-blue-400" id="step-label-1">Logistics Details</p>
+<p class="text-xs text-slate-400">Origin, Destination, Dates</p>
+</div>
+</div>
+<div class="relative flex items-center group cursor-pointer" onclick="goToStep(2)">
+<div class="w-8 h-8 rounded-full flex items-center justify-center z-10 transition-colors bg-slate-700 text-slate-400" id="step-node-2">2</div>
+<div class="ml-4">
+<p class="text-sm font-bold text-slate-400" id="step-label-2">Vehicle Select</p>
+<p class="text-xs text-slate-400">Assign Fleet Asset</p>
+</div>
+</div>
+<div class="relative flex items-center group cursor-pointer" onclick="goToStep(3)">
+<div class="w-8 h-8 rounded-full flex items-center justify-center z-10 transition-colors bg-slate-700 text-slate-400" id="step-node-3">3</div>
+<div class="ml-4">
+<p class="text-sm font-bold text-slate-400" id="step-label-3">Driver Assignment</p>
+<p class="text-xs text-slate-400">Select Certified Personnel</p>
+</div>
+</div>
+<div class="relative flex items-center group cursor-pointer" onclick="goToStep(4)">
+<div class="w-8 h-8 rounded-full flex items-center justify-center z-10 transition-colors bg-slate-700 text-slate-400" id="step-node-4">4</div>
+<div class="ml-4">
+<p class="text-sm font-bold text-slate-400" id="step-label-4">Review &amp; Finish</p>
+<p class="text-xs text-slate-400">Summary and Dispatch</p>
+</div>
+</div>
+</div>
+</div>
+<!-- TRIP SUMMARY MINI CARD -->
+<div class="mt-6 bg-blue-600/20 border border-blue-500/30 text-blue-100 rounded-xl p-6 shadow-md">
+<div class="flex items-center justify-between mb-4">
+<span class="material-symbols-outlined text-blue-400 opacity-80">local_shipping</span>
+<span class="text-xs font-mono font-bold px-2 py-1 bg-blue-900/50 text-blue-300 rounded">#TRP-8821</span>
+</div>
+<div class="space-y-4">
+<div>
+<p class="text-[10px] uppercase font-bold text-blue-400 opacity-80">Estimated Load</p>
+<p class="font-bold text-lg text-white">12,400 kg</p>
+</div>
+<div class="border-t border-blue-500/30 pt-4">
+<p class="text-[10px] uppercase font-bold text-blue-400 opacity-80">Route Distance</p>
+<p class="font-bold text-lg text-white">428 km</p>
+</div>
+</div>
+</div>
+</div>
+<!-- WIZARD STEP CONTENT (Middle Column) -->
+<div class="col-span-12 lg:col-span-9 space-y-6">
+<!-- STEP 1: LOGISTICS -->
+<div class="wizard-step bg-slate-800/40 border border-slate-700/50 rounded-2xl shadow-sm overflow-hidden" id="step-1">
+<div class="px-8 py-6 border-b border-slate-700/50 flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-white">Step 1: Logistics &amp; Cargo</h3>
+<span class="text-blue-400 font-bold text-sm">Draft Phase</span>
+</div>
+<div class="p-8 grid grid-cols-2 gap-8">
+<div class="space-y-4">
+<div>
+<label class="block text-sm font-bold text-slate-400 mb-2">Source Location</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-3 text-blue-400">location_on</span>
+<input class="w-full pl-10 py-3 bg-slate-900/50 text-white rounded-lg border border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none" type="text" value="San Francisco Port, Terminal 4"/>
+</div>
+</div>
+<div>
+<label class="block text-sm font-bold text-slate-400 mb-2">Destination Location</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-3 text-amber-500">flag</span>
+<input class="w-full pl-10 py-3 bg-slate-900/50 text-white rounded-lg border border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none placeholder:text-slate-500" placeholder="Search delivery destination..." type="text"/>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<label class="block text-sm font-bold text-slate-400 mb-2">Pickup Date</label>
+<input class="w-full py-3 px-4 bg-slate-900/50 text-white rounded-lg border border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none" type="date"/>
+</div>
+<div>
+<label class="block text-sm font-bold text-slate-400 mb-2">Dropoff Date</label>
+<input class="w-full py-3 px-4 bg-slate-900/50 text-white rounded-lg border border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none" type="date"/>
+</div>
+</div>
+</div>
+<div class="space-y-4">
+<div>
+<label class="block text-sm font-bold text-slate-400 mb-2">Cargo Category</label>
+<select class="w-full py-3 px-4 bg-slate-900/50 text-white rounded-lg border border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none">
+<option>Perishable Goods</option>
+<option>Industrial Equipment</option>
+<option>Electronics</option>
+<option>Medical Supplies</option>
+</select>
+</div>
+<div>
+<label class="block text-sm font-bold text-slate-400 mb-2">Cargo Weight (kg)</label>
+<input class="w-full py-3 px-4 bg-slate-900/50 text-white rounded-lg border border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none" type="number" value="12400"/>
+</div>
+<div>
+<label class="block text-sm font-bold text-slate-400 mb-2">Special Handling Instructions</label>
+<textarea class="w-full py-3 px-4 bg-slate-900/50 text-white rounded-lg border border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all outline-none placeholder:text-slate-500" placeholder="e.g. Temperature controlled at 4°C..." rows="3"></textarea>
+</div>
+</div>
+</div>
+<div class="px-8 py-6 bg-slate-800/80 border-t border-slate-700/50 flex justify-end">
+<button class="px-8 py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-500 transition-all" onclick="goToStep(2)">Next: Select Vehicle</button>
+</div>
+</div>
+<!-- STEP 2: VEHICLE SELECTION (HIDDEN BY DEFAULT) -->
+<div class="wizard-step hidden bg-slate-800/40 border border-slate-700/50 rounded-2xl shadow-sm overflow-hidden" id="step-2">
+<div class="px-8 py-6 border-b border-slate-700/50 flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-white">Step 2: Assign Vehicle</h3>
+<div class="flex space-x-2">
+<span class="px-2 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold rounded">14 AVAILABLE</span>
+</div>
+</div>
+<div class="p-4 overflow-x-auto">
+<table class="w-full text-left">
+<thead class="bg-slate-800/80">
+<tr>
+<th class="px-6 py-3 font-label-md text-label-md text-slate-400 uppercase tracking-widest">Vehicle</th>
+<th class="px-6 py-3 font-label-md text-label-md text-slate-400 uppercase tracking-widest">Status</th>
+<th class="px-6 py-3 font-label-md text-label-md text-slate-400 uppercase tracking-widest">Capacity</th>
+<th class="px-6 py-3 font-label-md text-label-md text-slate-400 uppercase tracking-widest">Current Fuel</th>
+<th class="px-6 py-3"></th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-700/50">
+<tr class="hover:bg-slate-800/80 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center">
+<div class="w-10 h-10 bg-slate-700 rounded flex items-center justify-center mr-3">
+<span class="material-symbols-outlined text-slate-300">local_shipping</span>
+</div>
+<div>
+<p class="font-bold text-white">Freightliner Cascadia</p>
+<p class="text-xs text-slate-400">ID: FLC-9021</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="px-2 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold rounded-full">Available</span>
+</td>
+<td class="px-6 py-4 font-mono-sm text-sm text-slate-300">22,000 kg</td>
+<td class="px-6 py-4">
+<div class="w-24 h-2 bg-slate-700 rounded-full overflow-hidden">
+<div class="bg-blue-500 h-full w-[85%]"></div>
+</div>
+<span class="text-[10px] font-bold text-slate-400 mt-1 block">85%</span>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="px-4 py-1.5 border border-blue-500 text-blue-400 font-bold rounded-lg hover:bg-blue-600 hover:text-white transition-all" onclick="goToStep(3)">Assign</button>
+</td>
+</tr>
+<tr class="hover:bg-slate-800/80 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center">
+<div class="w-10 h-10 bg-slate-700 rounded flex items-center justify-center mr-3">
+<span class="material-symbols-outlined text-slate-300">local_shipping</span>
+</div>
+<div>
+<p class="font-bold text-white">Kenworth T680 Next Gen</p>
+<p class="text-xs text-slate-400">ID: KWT-5532</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="px-2 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold rounded-full">Available</span>
+</td>
+<td class="px-6 py-4 font-mono-sm text-sm text-slate-300">24,500 kg</td>
+<td class="px-6 py-4">
+<div class="w-24 h-2 bg-slate-700 rounded-full overflow-hidden">
+<div class="bg-blue-500 h-full w-[42%]"></div>
+</div>
+<span class="text-[10px] font-bold text-slate-400 mt-1 block">42%</span>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="px-4 py-1.5 border border-blue-500 text-blue-400 font-bold rounded-lg hover:bg-blue-600 hover:text-white transition-all" onclick="goToStep(3)">Assign</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="px-8 py-6 bg-slate-800/80 border-t border-slate-700/50 flex justify-between">
+<button class="text-slate-400 font-bold hover:text-white hover:underline transition-colors" onclick="goToStep(1)">Back</button>
+</div>
+</div>
+<!-- STEP 3: DRIVER ASSIGNMENT (HIDDEN BY DEFAULT) -->
+<div class="wizard-step hidden bg-slate-800/40 border border-slate-700/50 rounded-2xl shadow-sm overflow-hidden" id="step-3">
+<div class="px-8 py-6 border-b border-slate-700/50 flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-white">Step 3: Assign Driver</h3>
+<span class="text-sm font-bold text-slate-400">Filter by: Certification Type</span>
+</div>
+<div class="p-8 grid grid-cols-2 gap-4">
+<div class="p-4 bg-slate-800/50 border border-slate-700/50 rounded-xl hover:border-blue-500 cursor-pointer transition-all flex items-center" onclick="goToStep(4)">
+<img class="w-14 h-14 rounded-full object-cover border-2 border-slate-700" data-alt="A portrait of a male truck driver in his late 40s, wearing a high-visibility vest over a flannel shirt. He has a friendly but experienced expression. Realistic cinematic lighting, sharp detail, outdoors with a soft-focus background of a logistics yard. Professional commercial style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQIrQ9Ed0ARr-Fse1W0uQTaXppvBWYGYIMkCgnw_QqT010xfVBajlcKfUpBj-yfCzBtKSbRMnLZqO3WV7aAeOMoN38jDekEgIXUdcNrv5pN7GZ4acW5qsTs0jhxTkbwwgvpJGB3mPBeGtoLUaEYJaOr6mZi-Cr8AY61iVRegW5qBjQ691G-YD8lU6WyEdz8mzdDWFsbQLhLms2Y8GItf83LN-_dlSgDapOuSuq_-zTBYn6weHgv_KByNLhJhSzuVqbB_-OGy78Fr8"/>
+<div class="ml-4 flex-1">
+<div class="flex justify-between items-start">
+<p class="font-bold text-white">Marcus Sterling</p>
+<span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/20 border border-emerald-500/20 px-2 py-0.5 rounded">READY</span>
+</div>
+<p class="text-xs text-slate-400">Exp: 12 Years | HAZMAT Cert</p>
+<div class="flex mt-2 items-center text-[10px] text-amber-400">
+<span class="material-symbols-outlined text-[14px]">star</span>
+<span class="material-symbols-outlined text-[14px]">star</span>
+<span class="material-symbols-outlined text-[14px]">star</span>
+<span class="material-symbols-outlined text-[14px]">star</span>
+<span class="material-symbols-outlined text-[14px]">star</span>
+<span class="ml-1 font-bold text-slate-300">4.9/5.0</span>
+</div>
+</div>
+</div>
+<div class="p-4 bg-slate-800/50 border border-slate-700/50 rounded-xl hover:border-blue-500 cursor-pointer transition-all flex items-center" onclick="goToStep(4)">
+<img class="w-14 h-14 rounded-full object-cover border-2 border-slate-700" data-alt="A professional headshot of a female logistics driver in her 30s. She is smiling confidently and wearing a company branded fleece jacket. Photographed with a shallow depth of field in front of a modern transport hub. Bright, clean, optimistic lighting reflecting modern corporate standards." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGP_wbqGOykEs5DdIATxjfML07W7FN4-awyAixphhyKLr9TFiYvF2UXj6lVdB-Z9ji6qAfJ2Js47Oolc_qt92B29KybhrBv4M-oc_r9BkukwFcuk48rYJBvWxzWv3GLrbIh2G6KE7eGa7sO6oGFpBelNnRUPIOK1dpUpNxRuiZn0HzJZaHTB76O-nmctT3kTKsx6a1AJzvRZtGsbkGxebtbwbLvrh2k5p2xnc_-S1zaDUyQb368S5CXAa18cWT-ApvJjwNlmGtPjc"/>
+<div class="ml-4 flex-1">
+<div class="flex justify-between items-start">
+<p class="font-bold text-white">Elena Rodriguez</p>
+<span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/20 border border-emerald-500/20 px-2 py-0.5 rounded">READY</span>
+</div>
+<p class="text-xs text-slate-400">Exp: 8 Years | Heavy Duty</p>
+<div class="flex mt-2 items-center text-[10px] text-amber-400">
+<span class="material-symbols-outlined text-[14px]">star</span>
+<span class="material-symbols-outlined text-[14px]">star</span>
+<span class="material-symbols-outlined text-[14px]">star</span>
+<span class="material-symbols-outlined text-[14px]">star</span>
+<span class="material-symbols-outlined text-[14px] text-slate-600">star</span>
+<span class="ml-1 font-bold text-slate-300">4.2/5.0</span>
+</div>
+</div>
+</div>
+</div>
+<div class="px-8 py-6 bg-slate-800/80 border-t border-slate-700/50 flex justify-between">
+<button class="text-slate-400 font-bold hover:text-white hover:underline transition-colors" onclick="goToStep(2)">Back</button>
+</div>
+</div>
+<!-- STEP 4: REVIEW & DISPATCH (HIDDEN BY DEFAULT) -->
+<div class="wizard-step hidden bg-slate-800/40 border border-slate-700/50 rounded-2xl shadow-sm overflow-hidden" id="step-4">
+<div class="px-8 py-6 border-b border-slate-700/50 flex items-center justify-between bg-blue-600/10">
+<h3 class="font-headline-md text-headline-md text-blue-400">Final Review</h3>
+<span class="material-symbols-outlined text-blue-400">verified</span>
+</div>
+<div class="p-8 grid grid-cols-3 gap-8">
+<div class="space-y-4">
+<p class="text-sm font-bold text-slate-400 uppercase tracking-widest">Route Details</p>
+<div>
+<p class="text-xs text-slate-400">Source</p>
+<p class="font-bold text-white">San Francisco, CA</p>
+</div>
+<div>
+<p class="text-xs text-slate-400">Destination</p>
+<p class="font-bold text-white">Los Angeles, CA</p>
+</div>
+</div>
+<div class="space-y-4">
+<p class="text-sm font-bold text-slate-400 uppercase tracking-widest">Asset &amp; Personnel</p>
+<div class="flex items-center">
+<div class="w-8 h-8 bg-slate-700 rounded flex items-center justify-center mr-3">
+<span class="material-symbols-outlined text-blue-400 text-sm">local_shipping</span>
+</div>
+<div>
+<p class="text-xs text-slate-400">Vehicle</p>
+<p class="font-bold text-sm text-white">FLC-9021 (Freightliner)</p>
+</div>
+</div>
+<div class="flex items-center">
+<div class="w-8 h-8 bg-slate-700 rounded flex items-center justify-center mr-3">
+<span class="material-symbols-outlined text-blue-400 text-sm">person</span>
+</div>
+<div>
+<p class="text-xs text-slate-400">Driver</p>
+<p class="font-bold text-sm text-white">Marcus Sterling</p>
+</div>
+</div>
+</div>
+<div class="space-y-4">
+<p class="text-sm font-bold text-slate-400 uppercase tracking-widest">Cargo Details</p>
+<div class="p-3 bg-slate-800/80 rounded-lg border border-slate-700/50">
+<p class="text-xs font-bold text-white">Perishable Electronics</p>
+<p class="text-lg font-bold text-white">12,400 kg</p>
+<p class="text-xs text-slate-400 mt-1 italic">Fragile - Keep at Room Temp</p>
+</div>
+</div>
+</div>
+<div class="px-8 py-6 bg-slate-800/80 border-t border-slate-700/50 flex justify-between items-center">
+<button class="text-slate-400 font-bold hover:text-white hover:underline transition-colors" onclick="goToStep(3)">Edit Details</button>
+<button class="px-12 py-4 bg-blue-600 text-white text-lg font-bold rounded-xl shadow-xl shadow-blue-600/40 hover:scale-105 active:scale-95 transition-all flex items-center" id="final-dispatch-btn">
+<span class="material-symbols-outlined mr-2">send</span> Confirm &amp; Dispatch Trip
+                            </button>
+</div>
+</div>
+<!-- LIVE TRACKING PREVIEW (Glassmorphism Context) -->
+<div class="hidden animate-in fade-in duration-700" id="tracking-view">
+<div class="bg-slate-800/40 border border-slate-700/50 rounded-2xl shadow-xl overflow-hidden mb-6">
+<div class="h-[400px] bg-slate-900 relative">
+<!-- Placeholder for Live Map -->
+<div class="absolute inset-0 z-0 bg-cover bg-center opacity-70" data-alt="A high-resolution satellite map showing a highway route between San Francisco and Los Angeles. A bright blue line indicates the logistics path, with a pulsing truck icon moving along the path. The map is clean, modern, and stylized with dark UI tones. Logistics and transport data visualization style." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuApwLCV-_jsHyLtXERdGOnLSDGwGtKV7c4jN7riVs2HkjmCpGXD0lx8Dp4R5SSscrB0xkfz3l6X1pdAFaDx4BWn_2K1LE23ib_msh6_pbbucIri-u_j2ojUjdWSlfLh17QH53DOxJeywLOKGx4tblMG8qjfYgnTh4qkzl6vHBC7hH6piHlsbMnrGNfjICF5BpiKTPtu7pvTrGpgxiJiQvR-hH319XeKkQQ_aCHPDNqXLxYt1Atp3LAJL57qJK9nCWUBuxjmTHIA9r0')"></div>
+<div class="hidden" data-location="San Francisco" style=""></div>
+<!-- Floating Status Card -->
+<div class="absolute top-6 left-6 z-10 w-80 glass-card p-5 rounded-xl shadow-2xl">
+<div class="flex justify-between items-start mb-4">
+<div>
+<p class="text-[10px] font-bold text-blue-400 uppercase tracking-widest">Active Trip</p>
+<h4 class="text-lg font-bold text-white">TRP-8821</h4>
+</div>
+<span class="px-2 py-1 bg-blue-600/20 text-blue-400 border border-blue-500/20 text-[10px] font-bold rounded">IN TRANSIT</span>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between text-xs">
+<span class="text-slate-400">Current Speed</span>
+<span class="font-bold text-white">68 km/h</span>
+</div>
+<div class="flex justify-between text-xs">
+<span class="text-slate-400">Est. Arrival</span>
+<span class="font-bold text-white">4:45 PM (Today)</span>
+</div>
+<div class="w-full bg-slate-700 h-1.5 rounded-full mt-2">
+<div class="bg-blue-500 h-full w-[35%] rounded-full shadow-[0_0_8px_rgba(59,130,246,0.5)]"></div>
+</div>
+</div>
+</div>
+<!-- Floating Map Controls -->
+<div class="absolute bottom-6 right-6 z-10 flex flex-col space-y-2">
+<button class="w-10 h-10 bg-slate-800 text-white shadow-lg rounded-lg flex items-center justify-center hover:bg-slate-700 border border-slate-700/50"><span class="material-symbols-outlined">add</span></button>
+<button class="w-10 h-10 bg-slate-800 text-white shadow-lg rounded-lg flex items-center justify-center hover:bg-slate-700 border border-slate-700/50"><span class="material-symbols-outlined">remove</span></button>
+<button class="w-10 h-10 bg-slate-800 text-white shadow-lg rounded-lg flex items-center justify-center hover:bg-slate-700 border border-slate-700/50"><span class="material-symbols-outlined">my_location</span></button>
+</div>
+</div>
+<!-- Status Timeline -->
+<div class="p-8 border-t border-slate-700/50 bg-[#0F172A]">
+<div class="flex justify-between relative">
+<div class="absolute top-4 left-[2%] right-[2%] h-[2px] bg-slate-700 z-0"></div>
+<!-- Dynamic Progress Line -->
+<div class="absolute top-4 left-[2%] w-[33%] h-[2px] bg-blue-500 z-0"></div>
+<div class="relative z-10 flex flex-col items-center text-center w-1/4">
+<div class="w-8 h-8 bg-blue-600 rounded-full border-4 border-[#0F172A] flex items-center justify-center text-white"><span class="material-symbols-outlined text-[16px]">check</span></div>
+<p class="mt-2 text-xs font-bold text-white">Draft</p>
+<p class="text-[10px] text-slate-400">Jan 24, 09:00 AM</p>
+</div>
+<div class="relative z-10 flex flex-col items-center text-center w-1/4">
+<div class="w-8 h-8 bg-blue-600 rounded-full border-4 border-[#0F172A] flex items-center justify-center text-white"><span class="material-symbols-outlined text-[16px]">check</span></div>
+<p class="mt-2 text-xs font-bold text-white">Dispatched</p>
+<p class="text-[10px] text-slate-400">Jan 24, 10:15 AM</p>
+</div>
+<div class="relative z-10 flex flex-col items-center text-center w-1/4">
+<div class="w-8 h-8 bg-blue-600 rounded-full border-4 border-[#0F172A] shadow-[0_0_12px_rgba(37,99,235,0.4)] animate-pulse"></div>
+<p class="mt-2 text-xs font-bold text-blue-400">In Transit</p>
+<p class="text-[10px] text-slate-400">Live Tracking</p>
+</div>
+<div class="relative z-10 flex flex-col items-center text-center w-1/4">
+<div class="w-8 h-8 bg-slate-700 rounded-full border-4 border-[#0F172A]"></div>
+<p class="mt-2 text-xs font-bold text-slate-400">Completed</p>
+<p class="text-[10px] text-slate-400">Pending Arrival</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- FAB for Global Action -->
+<button class="fixed bottom-10 right-10 w-14 h-14 bg-blue-600 text-white rounded-full shadow-[0_10px_20px_rgba(37,99,235,0.3)] flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-40">
+<span class="material-symbols-outlined">support_agent</span>
+</button>
+<script>
+        function goToStep(stepNumber) {
+            // Hide all steps
+            document.querySelectorAll('.wizard-step').forEach(step => {
+                step.classList.add('hidden');
+            });
+            document.getElementById('tracking-view').classList.add('hidden');
+            
+            // Show target step
+            const target = document.getElementById(`step-${stepNumber}`);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            // Update Left Nav Visuals
+            for (let i = 1; i <= 4; i++) {
+                const node = document.getElementById(`step-node-${i}`);
+                const label = document.getElementById(`step-label-${i}`);
+                
+                if (i < stepNumber) {
+                    // Completed
+                    node.classList.remove('bg-slate-700', 'bg-blue-600', 'text-slate-400');
+                    node.classList.add('bg-blue-600', 'text-white');
+                    node.innerHTML = '<span class="material-symbols-outlined text-sm">check</span>';
+                    if(label) label.classList.replace('text-slate-400', 'text-blue-400');
+                } else if (i === stepNumber) {
+                    // Active
+                    node.classList.remove('bg-slate-700', 'bg-blue-600', 'text-slate-400');
+                    node.classList.add('bg-blue-600', 'text-white');
+                    node.innerHTML = i;
+                    node.classList.add('shadow-[0_0_12px_rgba(37,99,235,0.3)]');
+                    if(label) label.classList.replace('text-slate-400', 'text-blue-400');
+                } else {
+                    // Pending
+                    node.classList.remove('bg-blue-600', 'text-white');
+                    node.classList.add('bg-slate-700', 'text-slate-400');
+                    node.innerHTML = i;
+                    node.classList.remove('shadow-[0_0_12px_rgba(37,99,235,0.3)]');
+                    if(label) {
+                        label.classList.remove('text-blue-400');
+                        label.classList.add('text-slate-400');
+                    }
+                }
+            }
+        }
+
+        // Final Dispatch Interaction
+        document.getElementById('final-dispatch-btn').addEventListener('click', () => {
+            const btn = document.getElementById('final-dispatch-btn');
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin mr-2">refresh</span> Dispatching...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                document.getElementById('step-4').classList.add('hidden');
+                document.getElementById('tracking-view').classList.remove('hidden');
+                // Hide header buttons
+                document.getElementById('dispatch-btn').classList.add('hidden');
+                
+                // Update final node in wizard
+                const node4 = document.getElementById('step-node-4');
+                node4.innerHTML = '<span class="material-symbols-outlined text-sm">check</span>';
+            }, 1200);
+        });
+
+    </script>
+</body></html>

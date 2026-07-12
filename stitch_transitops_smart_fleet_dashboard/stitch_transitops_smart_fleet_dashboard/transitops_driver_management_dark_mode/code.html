@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TransitOps | Driver Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary-fixed": "#ffdbcd",
+                        "surface": "#faf8ff",
+                        "surface-container": "#ededf9",
+                        "surface-bright": "#faf8ff",
+                        "outline-variant": "#c3c6d7",
+                        "on-tertiary-container": "#ffede6",
+                        "on-tertiary-fixed-variant": "#7d2d00",
+                        "surface-container-low": "#f3f3fe",
+                        "error-container": "#ffdad6",
+                        "on-tertiary": "#ffffff",
+                        "primary-fixed": "#dbe1ff",
+                        "error": "#ba1a1a",
+                        "primary": "#004ac6",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed-dim": "#bec6e0",
+                        "on-primary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "on-primary-container": "#eeefff",
+                        "inverse-primary": "#b4c5ff",
+                        "surface-tint": "#0053db",
+                        "surface-container-highest": "#e1e2ed",
+                        "on-secondary-fixed-variant": "#3f465c",
+                        "on-background": "#191b23",
+                        "background": "#faf8ff",
+                        "on-tertiary-fixed": "#360f00",
+                        "surface-dim": "#d9d9e5",
+                        "on-surface-variant": "#434655",
+                        "on-secondary-container": "#5c647a",
+                        "secondary-container": "#dae2fd",
+                        "tertiary-fixed-dim": "#ffb596",
+                        "secondary": "#565e74",
+                        "surface-variant": "#e1e2ed",
+                        "tertiary-container": "#bc4800",
+                        "on-surface": "#191b23",
+                        "on-secondary-fixed": "#131b2e",
+                        "inverse-on-surface": "#f0f0fb",
+                        "on-error-container": "#93000a",
+                        "surface-container-high": "#e7e7f3",
+                        "inverse-surface": "#2e3039",
+                        "primary-container": "#2563eb",
+                        "outline": "#737686",
+                        "secondary-fixed": "#dae2fd",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "on-primary-fixed": "#00174b",
+                        "tertiary": "#943700"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "sidebar-width": "260px",
+                        "margin-page": "32px",
+                        "container-max": "1440px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "label-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "mono-sm": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["Inter"],
+                        "headline-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "headline-md": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "mono-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .sidebar-active {
+            border-left: 4px solid #3b82f6;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748B; }
+    </style>
+</head>
+<body class="bg-[#0F172A] font-body-md text-slate-200 selection:bg-primary/20">
+<!-- Sidebar (Shared Component Anchor) -->
+<aside class="fixed left-0 top-0 h-screen w-[260px] bg-[#0F172A] border-r border-slate-800 shadow-xl flex flex-col py-unit z-50">
+<div class="px-6 py-8 flex items-center gap-3">
+<div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">local_shipping</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-white leading-none">TransitOps</h1>
+<p class="text-[10px] uppercase tracking-widest text-slate-400 mt-1 font-bold">Enterprise Logistics</p>
+</div>
+</div>
+<nav class="flex-1 px-3 space-y-1 mt-4 overflow-y-auto">
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors" href="#">
+<span class="material-symbols-outlined">directions_car</span>
+<span class="font-medium">Fleet</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-white border-l-4 border-blue-500 bg-slate-800/50" href="#">
+<span class="material-symbols-outlined text-blue-400" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="font-medium">Drivers</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors" href="#">
+<span class="material-symbols-outlined">route</span>
+<span class="font-medium">Trips</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors" href="#">
+<span class="material-symbols-outlined">build</span>
+<span class="font-medium">Maintenance</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors" href="#">
+<span class="material-symbols-outlined">local_gas_station</span>
+<span class="font-medium">Fuel</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors" href="#">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-medium">Expenses</span>
+</a>
+<div class="pt-4 pb-2 px-4">
+<span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Analytics</span>
+</div>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors" href="#">
+<span class="material-symbols-outlined">bar_chart</span>
+<span class="font-medium">Reports</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors" href="#">
+<span class="material-symbols-outlined">notifications</span>
+<span class="font-medium">Notifications</span>
+</a>
+</nav>
+<div class="px-3 mt-auto pt-4 border-t border-slate-800">
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-medium">Settings</span>
+</a>
+<div class="flex items-center gap-3 px-4 py-3 mt-2 hover:bg-slate-800/50 rounded-xl transition-colors cursor-pointer">
+<img class="w-10 h-10 rounded-full border-2 border-slate-700 object-cover" data-alt="A professional studio portrait of a senior logistics manager, wearing a crisp dark navy polo shirt, set against a clean, softly lit office background. The lighting is bright and modern, conveying authority and confidence in a high-tech corporate environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTt-TwZqIBstGP4OeW2m2pKv9qubT1Gs9hc-oOEg50Vn7PhgVlS9Fc_eByA0m8ONzoVdAfU_ksHeSD1TS9SF9i3Gmt8ai3niIafKAlAp16EDfmW9uAPGW3AI8YGPdBjG_1JBzD3O4nPyamyZxhD0Hpj-un-RDQjM0rSyzM_KcOPJAdrQ23UPm36Eeq_8D1gxixuW2C0nJ_dxLA-PQBCAYU1ImxHdDbyhM7_eyBv37TufzN1fjXXffW7DhrBlbTHTanCK7diqXjAO4"/>
+<div class="overflow-hidden">
+<p class="text-white text-sm font-bold truncate">Alex Chen</p>
+<p class="text-slate-400 text-xs truncate">Admin View</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Top Bar (Shared Component Anchor) -->
+<header class="fixed top-0 right-0 z-40 w-[calc(100%-260px)] ml-[260px] h-16 bg-[#0F172A]/80 backdrop-blur-md border-b border-slate-800 flex justify-between items-center px-8">
+<div class="flex items-center gap-4 flex-1">
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl">search</span>
+<input class="w-full bg-slate-800/50 border border-slate-700 text-white rounded-lg pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-blue-500/50 transition-all outline-none placeholder:text-slate-500" placeholder="Search drivers, licenses, or status..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="text-right mr-4 hidden lg:block">
+<p class="text-[11px] font-bold text-blue-400 uppercase tracking-tighter">Jan 24, 2024</p>
+<p class="text-slate-400 text-[11px]">System Status: Optimal</p>
+</div>
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-800 transition-all text-slate-300 relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-[#0F172A]"></span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-800 transition-all text-slate-300">
+<span class="material-symbols-outlined">light_mode</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="ml-[260px] pt-16 min-h-screen p-8">
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-white tracking-tight font-bold">Driver Management</h2>
+<p class="text-slate-400">Orchestrate your fleet workforce and monitor safety compliance.</p>
+</div>
+<button class="bg-blue-600 text-white px-6 py-2.5 rounded-lg font-bold flex items-center gap-2 shadow-lg shadow-blue-900/20 hover:bg-blue-500 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-sm">person_add</span>
+                Onboard New Driver
+            </button>
+</div>
+<!-- Dashboard Widgets (Bento Style) -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+<div class="glass-card p-6 rounded-xl shadow-sm border border-slate-700/50 bg-slate-800/40 hover:scale-[1.02] transition-all cursor-default">
+<p class="text-label-md font-label-md text-slate-400 uppercase tracking-widest font-bold">Active Drivers</p>
+<div class="flex items-end justify-between mt-2">
+<h3 class="text-display-lg font-display-lg text-blue-400">128</h3>
+<span class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded-lg font-mono-sm">+4%</span>
+</div>
+<div class="w-full bg-slate-700 h-1 mt-4 rounded-full overflow-hidden">
+<div class="bg-blue-500 w-[82%] h-full"></div>
+</div>
+</div>
+<div class="glass-card p-6 rounded-xl shadow-sm border border-slate-700/50 bg-slate-800/40 hover:scale-[1.02] transition-all cursor-default">
+<p class="text-label-md font-label-md text-slate-400 uppercase tracking-widest font-bold">Safety Index</p>
+<div class="flex items-end justify-between mt-2">
+<h3 class="text-display-lg font-display-lg text-white">94.2</h3>
+<span class="material-symbols-outlined text-blue-400 text-3xl" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<p class="text-[11px] text-slate-400 mt-2">System-wide performance average</p>
+</div>
+<div class="glass-card p-6 rounded-xl shadow-sm border border-slate-700/50 bg-slate-800/40 hover:scale-[1.02] transition-all cursor-default">
+<p class="text-label-md font-label-md text-slate-400 uppercase tracking-widest font-bold">License Renewals</p>
+<div class="flex items-end justify-between mt-2">
+<h3 class="text-display-lg font-display-lg text-amber-500">03</h3>
+<span class="text-xs font-bold text-amber-400 bg-amber-500/10 px-2 py-1 rounded-lg">Due 30d</span>
+</div>
+<p class="text-[11px] text-slate-400 mt-2">Requires immediate attention</p>
+</div>
+<div class="glass-card p-6 rounded-xl shadow-sm flex flex-col justify-center items-center bg-blue-600/20 border-blue-500/30 text-white hover:scale-[1.02] transition-all cursor-default">
+<span class="material-symbols-outlined text-4xl mb-2 text-blue-400">assignment_ind</span>
+<p class="font-bold text-blue-300">Compliance Rate</p>
+<p class="text-3xl font-black text-blue-400 mt-1">100%</p>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+<!-- Driver List -->
+<div class="lg:col-span-2 space-y-4">
+<div class="bg-slate-800/40 rounded-xl border border-slate-700/50 shadow-sm overflow-hidden">
+<div class="px-6 py-4 border-b border-slate-700/50 flex justify-between items-center bg-slate-800/80">
+<h4 class="font-bold text-white">Personnel Directory</h4>
+<div class="flex gap-2">
+<button class="p-1.5 rounded-lg hover:bg-slate-700 transition-colors text-slate-400">
+<span class="material-symbols-outlined text-sm">filter_list</span>
+</button>
+<button class="p-1.5 rounded-lg hover:bg-slate-700 transition-colors text-slate-400">
+<span class="material-symbols-outlined text-sm">sort</span>
+</button>
+</div>
+</div>
+<table class="w-full text-left">
+<thead>
+<tr class="bg-slate-800/50 text-[10px] font-bold text-slate-400 uppercase tracking-widest border-b border-slate-700/50">
+<th class="px-6 py-4">Driver</th>
+<th class="px-6 py-4">License No.</th>
+<th class="px-6 py-4 text-center">Safety Score</th>
+<th class="px-6 py-4">Status</th>
+<th class="px-6 py-4"></th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-700/50">
+<!-- Row 1 (Active Profile Example) -->
+<tr class="hover:bg-slate-800/80 transition-colors group cursor-pointer" onclick="selectDriver('Marcus Holloway')">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-slate-700 overflow-hidden border-2 border-blue-500/30">
+<img class="w-full h-full object-cover" data-alt="Close up headshot of a professional truck driver, Marcus, middle-aged with short dark hair and a friendly expression, wearing a high-visibility transit vest. The portrait is taken in front of a modern logistics warehouse with soft, warm morning sunlight and a clean, premium enterprise feel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_1DIBmJGZrFTSkdmryPV--MkWI_1w-OrbKkungIW6xRl3xuVsdH-6JY9Mn4szWkLVzARUSLMIyCFpOsWoZ0usze5XtGEVePazfrM-diaRoNWUCW9nePLtqmUD8Urb1BZWiqdljm2VDYMt5nb0C_2jz5TIazBgR9udKRxe7x074G7-g7p55MYV03zdzPP79xRtCRyGKOJMJSeYzJroWwhZRNPQjE19ED4HpfZJLHnRJGGZKoqXLMk4k__Hgj-B1MDeWgVa6dgV8kM"/>
+</div>
+<div>
+<p class="font-bold text-white text-sm">Marcus Holloway</p>
+<p class="text-xs text-slate-400">HGV Class 1</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="font-mono-sm text-xs text-slate-300">UK-829910-MH</span>
+</td>
+<td class="px-6 py-4 text-center">
+<div class="flex flex-col items-center gap-1">
+<span class="font-bold text-blue-400">98</span>
+<div class="w-12 bg-slate-700 h-1 rounded-full">
+<div class="bg-blue-500 w-full h-full rounded-full"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/20">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                        ACTIVE
+                                    </span>
+</td>
+<td class="px-6 py-4 text-right">
+<span class="material-symbols-outlined text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-slate-800/80 transition-colors group cursor-pointer">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-slate-700 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Professional studio portrait of a female transport coordinator and driver, Sarah, with professional attire and a warm smile. Background is a blurred logistics map of Europe in cool blues and greys, with soft cinematic lighting that highlights her professional expertise in a modern corporate setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBINfts2mc_Qg_o7tSOsbjMCP5PWGVrrICbxZdSJnhGafGPEDbIf6m67MJhw_3-SFP-Rmro2HH43_bC3jyTvm_rE6RnFRQDgkXATZBoKkvnKvnUh0fb5uAvYytWpiq61tZQ_BEkOGaSLj8ihO4mfBNkQFUhsZA6jCoG9vBcdb20zAm5FnUS_uJ54O05LnZi6pkIUyc8x9FMFfydTyJXqiba1qtC9l7aD8_k0zeIGZ2caj9o7isSRz9rfJTTREw_L_uqwIp2cndBB_4"/>
+</div>
+<div>
+<p class="font-bold text-white text-sm">Sarah Jenkins</p>
+<p class="text-xs text-slate-400">Van Courier</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="font-mono-sm text-xs text-slate-300">UK-112034-SJ</span>
+</td>
+<td class="px-6 py-4 text-center">
+<div class="flex flex-col items-center gap-1">
+<span class="font-bold text-blue-400">85</span>
+<div class="w-12 bg-slate-700 h-1 rounded-full">
+<div class="bg-blue-500 w-5/6 h-full rounded-full"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-bold bg-slate-700 text-slate-300 border border-slate-600">
+                                        AVAILABLE
+                                    </span>
+</td>
+<td class="px-6 py-4 text-right">
+<span class="material-symbols-outlined text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-slate-800/80 transition-colors group cursor-pointer">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-slate-700 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Portrait of David, a professional logistics driver in his late 30s, looking focused and competent. He wears a branded TransitOps charcoal jacket. The lighting is crisp and cool, suggesting a modern high-efficiency workplace. Background features soft-focused industrial architecture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCAi-QFIpF_buGQ-9lJ6oHGNLpBsbbKJCLLL73Ss9IBgf9qQWkFcgSlxbuaC8ATEx1ikXss7Jue-h4xUaOEFeUItWtx8JxnmrokEuNA4Y2vQAKKMlssd9z6Zjf0S21Uhs1m7WFb-1O5EpPsHuZOdrzk845uGJBBlrr51TUMFbeaWUT0_vdYoOu_sGsK9X8dXPoncPLxiqx1SjnFLE3nCPghWour3TNZqIwzIMse6s-KBRaAygj1SLQgUJoCyh0SVaHWqZJA2VuQfr8"/>
+</div>
+<div>
+<p class="font-bold text-white text-sm">David Vance</p>
+<p class="text-xs text-slate-400">Heavy Transport</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="font-mono-sm text-xs text-slate-300">UK-994421-DV</span>
+</td>
+<td class="px-6 py-4 text-center">
+<div class="flex flex-col items-center gap-1">
+<span class="font-bold text-amber-500">72</span>
+<div class="w-12 bg-slate-700 h-1 rounded-full">
+<div class="bg-amber-500 w-3/4 h-full rounded-full"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/20">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                        ACTIVE
+                                    </span>
+</td>
+<td class="px-6 py-4 text-right">
+<span class="material-symbols-outlined text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="px-6 py-4 bg-slate-800/80 border-t border-slate-700/50 flex items-center justify-between">
+<p class="text-xs text-slate-400">Showing 1-10 of 128 drivers</p>
+<div class="flex gap-2">
+<button class="px-3 py-1.5 text-xs border border-slate-700 rounded-lg hover:bg-slate-700 bg-slate-800 text-slate-300 transition-colors disabled:opacity-50" disabled="">Previous</button>
+<button class="px-3 py-1.5 text-xs border border-blue-600 rounded-lg bg-blue-600 text-white font-bold">1</button>
+<button class="px-3 py-1.5 text-xs border border-slate-700 rounded-lg hover:bg-slate-700 bg-slate-800 text-slate-300 transition-colors">2</button>
+<button class="px-3 py-1.5 text-xs border border-slate-700 rounded-lg hover:bg-slate-700 bg-slate-800 text-slate-300 transition-colors">Next</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Profile Detail Card -->
+<div class="space-y-6" id="driver-detail">
+<div class="bg-slate-800/40 rounded-xl border border-slate-700/50 shadow-sm overflow-hidden sticky top-24">
+<!-- Profile Header -->
+<div class="relative h-32 bg-gradient-to-r from-blue-900/50 to-indigo-900/50 border-b border-slate-700/50">
+<div class="absolute -bottom-12 left-6">
+<div class="w-24 h-24 rounded-2xl bg-slate-800 p-1 shadow-lg border border-slate-700">
+<div class="w-full h-full rounded-xl overflow-hidden bg-slate-700">
+<img class="w-full h-full object-cover" data-alt="High-detail professional portrait of Marcus Holloway, a logistics specialist, captured with premium camera equipment. He has a focused, professional gaze. The setting is a brightly lit, modern office environment with subtle technological accents and a palette of navy and clean whites, embodying the TransitOps brand." id="detail-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDVfi6kKoVtTVAsr6MtdKIUIVvxvcE-ccQUtku2WEAGREoGdK4nf_dttidrVHWwhAyjufIX-fb0zD_Tzu3S3mUdxOZkRRSlbfJkHujDet3xFHIdZ6jnoWr0W2dUuPTNoczbqKtGY1w4Egw73SuKSa2O5eGRd9NjooDxfb6I9uzkQk1lMwS77xkkjqhVT2UD7c9bDyTKDfhIaKVdsjHuNh062ryCsM1bSEszSDwipIzxWDlmaa3F6UsuGbzpDTRCZEPZcUtC5yI8FU"/>
+</div>
+</div>
+</div>
+<div class="absolute top-4 right-4">
+<span class="bg-slate-900/50 backdrop-blur-md text-white text-[10px] font-bold px-3 py-1 rounded-full border border-slate-700 uppercase tracking-widest">Employee #9910</span>
+</div>
+</div>
+<!-- Profile Info -->
+<div class="pt-16 px-6 pb-6">
+<div class="flex justify-between items-start">
+<div>
+<h3 class="font-headline-md text-headline-md font-bold text-white" id="detail-name">Marcus Holloway</h3>
+<p class="text-slate-400 flex items-center gap-1 text-sm mt-1">
+<span class="material-symbols-outlined text-sm">location_on</span>
+                                    London Hub Depot A
+                                </p>
+</div>
+<div class="text-right">
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Safety Score</p>
+<p class="text-3xl font-black text-blue-400">98<span class="text-xs font-normal text-slate-500">/100</span></p>
+</div>
+</div>
+<!-- Stats Grid -->
+<div class="grid grid-cols-2 gap-3 mt-8">
+<div class="bg-slate-800/60 p-3 rounded-lg border border-slate-700/50">
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total Trips</p>
+<p class="text-xl font-bold text-white mt-1">1,422</p>
+</div>
+<div class="bg-slate-800/60 p-3 rounded-lg border border-slate-700/50">
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Accidents</p>
+<p class="text-xl font-bold text-emerald-400 mt-1">0</p>
+</div>
+<div class="bg-slate-800/60 p-3 rounded-lg border border-slate-700/50">
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Efficiency</p>
+<p class="text-xl font-bold text-white mt-1">94%</p>
+</div>
+<div class="bg-slate-800/60 p-3 rounded-lg border border-slate-700/50">
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Experience</p>
+<p class="text-xl font-bold text-white mt-1">8.5 Yrs</p>
+</div>
+</div>
+<!-- Driving History Mini Timeline -->
+<div class="mt-8">
+<h5 class="text-xs font-bold text-slate-300 uppercase mb-4 tracking-widest">Recent Activity</h5>
+<div class="space-y-4 relative before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-px before:bg-slate-700">
+<div class="relative pl-8">
+<div class="absolute left-0 top-1 w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center ring-4 ring-[#0F172A]">
+<span class="material-symbols-outlined text-[12px] text-white" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<p class="text-sm font-bold text-white">Trip Completed: LX-204</p>
+<p class="text-[11px] text-slate-400 mt-0.5">London to Manchester • 4.5 hrs • On time</p>
+</div>
+<div class="relative pl-8">
+<div class="absolute left-0 top-1 w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center ring-4 ring-[#0F172A]">
+<span class="material-symbols-outlined text-[12px] text-slate-300">history</span>
+</div>
+<p class="text-sm font-bold text-white">Safety Check Passed</p>
+<p class="text-[11px] text-slate-400 mt-0.5">Vehicle #TR-991 • Depot A Inspection</p>
+</div>
+</div>
+</div>
+<!-- Actions -->
+<div class="mt-8 pt-6 border-t border-slate-700/50 grid grid-cols-1 gap-3">
+<button class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-500 transition-all flex items-center justify-center gap-2 group shadow-lg shadow-blue-900/20">
+<span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">send</span>
+                                Assign New Trip
+                            </button>
+<div class="grid grid-cols-2 gap-3">
+<button class="w-full bg-slate-800 border border-slate-700 text-white font-bold py-2.5 rounded-lg hover:bg-slate-700 transition-all text-xs flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">edit</span>
+                                    Edit Profile
+                                </button>
+<button class="w-full bg-slate-800 border border-slate-700 text-white font-bold py-2.5 rounded-lg hover:bg-slate-700 transition-all text-xs flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">badge</span>
+                                    Renew License
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- FAB for quick actions -->
+<button class="fixed bottom-10 right-10 w-14 h-14 bg-blue-600 text-white rounded-full shadow-[0_10px_20px_rgba(37,99,235,0.3)] flex items-center justify-center hover:bg-blue-500 hover:scale-110 active:scale-95 transition-all z-40 duration-200">
+<span class="material-symbols-outlined text-2xl">add</span>
+</button>
+<script>
+        function selectDriver(name) {
+            const detailName = document.getElementById('detail-name');
+            const detailImg = document.getElementById('detail-img');
+            
+            // Interaction logic to simulate data loading
+            detailName.innerText = name;
+            
+            // Add a subtle bounce animation to the detail card on selection
+            const card = document.getElementById('driver-detail');
+            card.classList.remove('scale-100');
+            card.classList.add('scale-[0.98]');
+            setTimeout(() => {
+                card.classList.remove('scale-[0.98]');
+                card.classList.add('scale-100');
+            }, 150);
+        }
+
+        // Simple observer to make components fade in
+        document.addEventListener('DOMContentLoaded', () => {
+            const elements = document.querySelectorAll('.glass-card, tr, #driver-detail');
+            elements.forEach((el, index) => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(10px)';
+                el.style.transition = 'all 0.4s ease-out';
+                setTimeout(() => {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, 50 * index);
+            });
+        });
+    </script>
+</body></html>
