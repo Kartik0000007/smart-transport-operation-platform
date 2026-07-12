@@ -5,10 +5,10 @@ import { AnimatedCard } from "@/components/ui/animated-card";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { useAuth } from "@/lib/auth-context";
 import { motion } from "framer-motion";
 import {
   Mail,
-  Phone,
   MapPin,
   Calendar,
   Shield,
@@ -16,13 +16,28 @@ import {
   Key,
   Activity,
   Route,
-  Truck,
   Award,
   Edit,
   Camera,
+  Loader2,
 } from "lucide-react";
 
 export default function ProfilePage() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <MainLayout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <Loader2 className="h-8 w-8 text-primary animate-spin" />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  const displayName = user?.full_name || "Admin User";
+  const email = user?.email || "admin@transitops.com";
+
   return (
     <MainLayout>
       <div className="max-w-[1200px] mx-auto">
@@ -41,22 +56,18 @@ export default function ProfilePage() {
         <AnimatedCard delay={0.1} className="p-8 mb-6">
           <div className="flex flex-col sm:flex-row items-center gap-6">
             <div className="relative">
-              <Avatar name="Admin User" size="xl" className="w-24 h-24 text-2xl" />
+              <Avatar name={displayName} size="xl" className="w-24 h-24 text-2xl" />
               <button className="absolute bottom-0 right-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white shadow-lg">
                 <Camera className="h-4 w-4" />
               </button>
             </div>
             <div className="text-center sm:text-left flex-1">
-              <h2 className="text-2xl font-bold text-dark">Admin User</h2>
+              <h2 className="text-2xl font-bold text-dark">{displayName}</h2>
               <p className="text-muted text-sm mt-0.5">Fleet Manager · TransitOps</p>
               <div className="flex items-center gap-4 mt-3 justify-center sm:justify-start">
                 <div className="flex items-center gap-1.5 text-sm text-muted">
                   <Mail className="h-4 w-4" />
-                  admin@transitops.com
-                </div>
-                <div className="flex items-center gap-1.5 text-sm text-muted">
-                  <Phone className="h-4 w-4" />
-                  +91 98765 43210
+                  {email}
                 </div>
                 <div className="flex items-center gap-1.5 text-sm text-muted">
                   <MapPin className="h-4 w-4" />
@@ -75,14 +86,12 @@ export default function ProfilePage() {
               <h3 className="section-title">Personal Information</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {[
-                  { label: "Full Name", value: "Admin User" },
-                  { label: "Email", value: "admin@transitops.com" },
-                  { label: "Phone", value: "+91 98765 43210" },
+                  { label: "Full Name", value: displayName },
+                  { label: "Email", value: email },
+                  { label: "User ID", value: user?.id ? `USR-${String(user.id).padStart(3, "0")}` : "–" },
                   { label: "Role", value: "Fleet Manager" },
                   { label: "Department", value: "Operations" },
-                  { label: "Join Date", value: "Jan 1, 2024" },
-                  { label: "Employee ID", value: "EMP-001" },
-                  { label: "Reporting To", value: "Director Ops" },
+                  { label: "Status", value: user?.is_active ? "Active" : "Inactive" },
                 ].map((item) => (
                   <div key={item.label} className="p-3 bg-gray-50 rounded-xl">
                     <p className="text-[11px] text-muted uppercase tracking-wider mb-1">{item.label}</p>
@@ -97,11 +106,8 @@ export default function ProfilePage() {
               <h3 className="section-title">Recent Activity</h3>
               <div className="space-y-3">
                 {[
-                  { icon: <Truck className="h-4 w-4" />, text: "Added vehicle VH-011 to fleet", time: "2 hours ago", color: "bg-primary/10 text-primary" },
-                  { icon: <Route className="h-4 w-4" />, text: "Approved trip TR-003", time: "5 hours ago", color: "bg-success/10 text-success" },
-                  { icon: <Shield className="h-4 w-4" />, text: "Updated security settings", time: "1 day ago", color: "bg-warning/10 text-warning" },
-                  { icon: <Activity className="h-4 w-4" />, text: "Generated monthly report", time: "2 days ago", color: "bg-primary/10 text-primary" },
-                  { icon: <Key className="h-4 w-4" />, text: "Changed password", time: "3 days ago", color: "bg-danger/10 text-danger" },
+                  { icon: <Activity className="h-4 w-4" />, text: "Logged into TransitOps", time: "Just now", color: "bg-primary/10 text-primary" },
+                  { icon: <Shield className="h-4 w-4" />, text: "Authentication verified", time: "Just now", color: "bg-success/10 text-success" },
                 ].map((activity, i) => (
                   <div key={i} className="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors">
                     <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${activity.color}`}>

@@ -14,9 +14,11 @@ import {
   Calendar,
   ChevronDown,
   Command,
+  LogOut,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useAuth } from "@/lib/auth-context";
 
 interface NavbarProps {
   onMenuClick?: () => void;
@@ -27,6 +29,7 @@ export function Navbar({ onMenuClick }: NavbarProps) {
   const [darkMode, setDarkMode] = useState(false);
   const [currentTime, setCurrentTime] = useState("");
   const [showSearch, setShowSearch] = useState(false);
+  const { user, logout } = useAuth();
 
   useEffect(() => {
     const updateTime = () => {
@@ -115,13 +118,22 @@ export function Navbar({ onMenuClick }: NavbarProps) {
         {/* Profile */}
         <div className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-border/50">
           <Link href="/profile" className="flex items-center gap-2.5">
-            <Avatar name="Admin User" size="md" />
+            <Avatar name={user?.full_name || user?.email || "Admin"} size="md" />
             <div className="hidden md:block">
-              <p className="text-sm font-semibold text-dark leading-tight">Admin</p>
+              <p className="text-sm font-semibold text-dark leading-tight">
+                {user?.full_name || user?.email?.split("@")[0] || "Admin"}
+              </p>
               <p className="text-[11px] text-muted">Fleet Manager</p>
             </div>
             <ChevronDown className="h-3.5 w-3.5 text-muted hidden md:block" />
           </Link>
+          <button
+            onClick={logout}
+            title="Sign out"
+            className="p-2 rounded-xl hover:bg-red-50 transition-colors text-muted hover:text-red-600"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
       </div>
     </motion.header>

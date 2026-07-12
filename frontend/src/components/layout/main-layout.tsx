@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Sidebar } from "./sidebar";
 import { Navbar } from "./navbar";
+import { AuthGuard } from "@/components/auth-guard";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 
@@ -15,34 +16,36 @@ export function MainLayout({ children }: MainLayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-bg">
-      <Sidebar
-        collapsed={sidebarCollapsed}
-        onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
-        mobileOpen={mobileOpen}
-        onMobileClose={() => setMobileOpen(false)}
-      />
-
-      <div
-        className={cn(
-          "transition-all duration-300",
-          sidebarCollapsed ? "lg:ml-[80px]" : "lg:ml-[280px]"
-        )}
-      >
-        <Navbar
-          onMenuClick={() => setMobileOpen(true)}
-          sidebarCollapsed={sidebarCollapsed}
+    <AuthGuard>
+      <div className="min-h-screen bg-bg">
+        <Sidebar
+          collapsed={sidebarCollapsed}
+          onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
+          mobileOpen={mobileOpen}
+          onMobileClose={() => setMobileOpen(false)}
         />
 
-        <motion.main
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.3, delay: 0.1 }}
-          className="p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-72px)]"
+        <div
+          className={cn(
+            "transition-all duration-300",
+            sidebarCollapsed ? "lg:ml-[80px]" : "lg:ml-[280px]"
+          )}
         >
-          {children}
-        </motion.main>
+          <Navbar
+            onMenuClick={() => setMobileOpen(true)}
+            sidebarCollapsed={sidebarCollapsed}
+          />
+
+          <motion.main
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3, delay: 0.1 }}
+            className="p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-72px)]"
+          >
+            {children}
+          </motion.main>
+        </div>
       </div>
-    </div>
+    </AuthGuard>
   );
 }

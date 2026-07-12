@@ -5,8 +5,8 @@ import { AnimatedCard } from "@/components/ui/animated-card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
+import { useTrips, useTripStats } from "@/hooks/use-api";
 import { motion, AnimatePresence } from "framer-motion";
-import { trips, vehicles, drivers } from "@/data/mock-data";
 import {
   Plus,
   MapPin,
@@ -18,6 +18,7 @@ import {
   X,
   ChevronRight,
   Check,
+  Loader2,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -31,10 +32,15 @@ export default function TripsPage() {
   const [showWizard, setShowWizard] = useState(false);
   const [wizardStep, setWizardStep] = useState(0);
 
-  const filteredTrips = trips.filter((t) => {
-    const matchesFilter = activeFilter === "All" || t.status.replace("_", " ").toUpperCase() === activeFilter.toUpperCase();
-    const matchesSearch = searchQuery === "" || t.source.toLowerCase().includes(searchQuery.toLowerCase()) || t.destination.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesFilter && matchesSearch;
+  const apiStatus = activeFilter === "All" ? undefined : activeFilter.toLowerCase().replace(" ", "_");
+  const { data: trips, loading } = useTrips(apiStatus ? { status: apiStatus } : undefined);
+  const { data: stats } = useTripStats();
+
+  const filteredTrips = (trips || []).filter((t) => {
+    const matchesSearch = searchQuery === "" ||
+      t.source_location.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      t.destination_location.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesSearch;
   });
 
   return (
@@ -54,10 +60,10 @@ export default function TripsPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
           {[
-            { label: "Total Trips", value: "8", color: "text-primary" },
-            { label: "In Transit", value: "2", color: "text-primary" },
-            { label: "Completed", value: "2", color: "text-success" },
-            { label: "Pending", value: "4", color: "text-warning" },
+            { label: "Total Trips", value: String(stats?.total_trips ?? trips?.length ?? "–"), color: "text-primary" },
+            { label: "In Transit", value: String(stats?.active_trips ?? trips?.filter(t => t.status === "in_transit").length ?? "–"), color: "text-primary" },
+            { label: "Completed", value: String(stats?.completed_trips ?? trips?.filter(t => t.status === "completed" || t.status === "delivered").length ?? "–"), color: "text-success" },
+            { label: "Pending", value: String(stats?.delayed_trips ?? trips?.filter(t => ["draft", "approved", "dispatched"].includes(t.status)).length ?? "–"), color: "text-warning" },
           ].map((stat, i) => (
             <AnimatedCard key={stat.label} delay={i * 0.05} className="p-4 text-center">
               <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
@@ -88,14 +94,21 @@ export default function TripsPage() {
           </div>
         </div>
 
+        {/* Loading */}
+        {loading && (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-8 w-8 text-primary animate-spin" />
+          </div>
+        )}
+
         {/* Trip Cards */}
+        {!loading && (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {filteredTrips.map((trip, index) => (
             <AnimatedCard key={trip.id} delay={index * 0.05} hover className="p-6">
-              {/* Header */}
               <div className="flex items-center justify-between mb-4">
                 <span className="text-xs font-mono text-muted bg-gray-100 px-2.5 py-1 rounded-lg">
-                  {trip.id}
+                  {trip.trip_code}
                 </span>
                 <StatusBadge status={trip.status} />
               </div>
@@ -106,7 +119,7 @@ export default function TripsPage() {
                   <p className="text-[10px] text-muted uppercase tracking-wider mb-1">From</p>
                   <p className="font-semibold text-dark text-sm flex items-center gap-1.5">
                     <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
-                    {trip.source}
+                    {trip.source_location}
                   </p>
                 </div>
                 <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 shrink-0">
@@ -115,7 +128,7 @@ export default function TripsPage() {
                 <div className="flex-1 text-right">
                   <p className="text-[10px] text-muted uppercase tracking-wider mb-1">To</p>
                   <p className="font-semibold text-dark text-sm flex items-center justify-end gap-1.5">
-                    {trip.destination}
+                    {trip.destination_location}
                     <MapPin className="h-3.5 w-3.5 text-danger shrink-0" />
                   </p>
                 </div>
@@ -124,10 +137,10 @@ export default function TripsPage() {
               {/* Info Grid */}
               <div className="grid grid-cols-2 gap-3 mb-4">
                 {[
-                  { icon: <Truck className="h-3.5 w-3.5" />, label: "Vehicle", value: trip.vehicle },
-                  { icon: <User className="h-3.5 w-3.5" />, label: "Driver", value: trip.driver },
-                  { icon: <MapPin className="h-3.5 w-3.5" />, label: "Distance", value: trip.distance },
-                  { icon: <Clock className="h-3.5 w-3.5" />, label: "ETA", value: trip.eta },
+                  { icon: <Truck className="h-3.5 w-3.5" />, label: "Vehicle", value: trip.vehicle_registration || `VH-${trip.vehicle_id}` || "Unassigned" },
+                  { icon: <User className="h-3.5 w-3.5" />, label: "Driver", value: trip.driver_name || `DR-${trip.driver_id}` || "Unassigned" },
+                  { icon: <MapPin className="h-3.5 w-3.5" />, label: "Distance", value: `${trip.estimated_distance_km} km` },
+                  { icon: <Clock className="h-3.5 w-3.5" />, label: "Progress", value: `${trip.progress_percent}%` },
                 ].map((item) => (
                   <div key={item.label} className="flex items-center gap-2 p-2.5 bg-gray-50 rounded-lg">
                     <span className="text-muted">{item.icon}</span>
@@ -144,15 +157,16 @@ export default function TripsPage() {
                 <div className="flex items-center gap-2">
                   <Package className="h-4 w-4 text-primary" />
                   <div>
-                    <p className="text-xs font-semibold text-dark">{trip.cargo}</p>
-                    <p className="text-[10px] text-muted">{trip.weight}</p>
+                    <p className="text-xs font-semibold text-dark">{trip.cargo_category || "General Cargo"}</p>
+                    <p className="text-[10px] text-muted">{trip.cargo_weight_kg} kg</p>
                   </div>
                 </div>
-                <span className="text-xs text-muted">{trip.startDate}</span>
+                <span className="text-xs text-muted">{trip.pickup_date || "TBD"}</span>
               </div>
             </AnimatedCard>
           ))}
         </div>
+        )}
 
         {/* Create Trip Wizard */}
         <AnimatePresence>
@@ -172,7 +186,6 @@ export default function TripsPage() {
                 className="modal-content"
                 onClick={(e) => e.stopPropagation()}
               >
-                {/* Wizard Header */}
                 <div className="flex items-center justify-between p-6 border-b border-border/50">
                   <div>
                     <h2 className="text-xl font-bold text-dark">Create New Trip</h2>
@@ -183,38 +196,26 @@ export default function TripsPage() {
                   </button>
                 </div>
 
-                {/* Step Indicator */}
                 <div className="px-6 pt-6">
                   <div className="flex items-center gap-2">
                     {tripSteps.map((step, i) => (
                       <div key={step} className="flex items-center flex-1">
                         <div className="flex items-center gap-2">
                           <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
-                            i < wizardStep
-                              ? "bg-success text-white"
-                              : i === wizardStep
-                              ? "bg-primary text-white"
-                              : "bg-gray-100 text-muted"
+                            i < wizardStep ? "bg-success text-white" : i === wizardStep ? "bg-primary text-white" : "bg-gray-100 text-muted"
                           }`}>
                             {i < wizardStep ? <Check className="h-4 w-4" /> : i + 1}
                           </div>
-                          <span className={`text-xs font-medium hidden sm:inline ${
-                            i <= wizardStep ? "text-dark" : "text-muted"
-                          }`}>
-                            {step}
-                          </span>
+                          <span className={`text-xs font-medium hidden sm:inline ${i <= wizardStep ? "text-dark" : "text-muted"}`}>{step}</span>
                         </div>
                         {i < tripSteps.length - 1 && (
-                          <div className={`flex-1 h-0.5 mx-2 rounded-full transition-colors ${
-                            i < wizardStep ? "bg-success" : "bg-gray-200"
-                          }`} />
+                          <div className={`flex-1 h-0.5 mx-2 rounded-full transition-colors ${i < wizardStep ? "bg-success" : "bg-gray-200"}`} />
                         )}
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {/* Wizard Body */}
                 <div className="p-6 min-h-[300px]">
                   {wizardStep === 0 && (
                     <div className="space-y-4">
@@ -233,8 +234,8 @@ export default function TripsPage() {
                           <input className="input" type="date" />
                         </div>
                         <div>
-                          <label className="text-xs font-medium text-muted mb-1.5 block">Estimated Distance</label>
-                          <input className="input" placeholder="e.g. 1,400 km" />
+                          <label className="text-xs font-medium text-muted mb-1.5 block">Estimated Distance (km)</label>
+                          <input className="input" placeholder="e.g. 1400" type="number" />
                         </div>
                       </div>
                     </div>
@@ -248,8 +249,8 @@ export default function TripsPage() {
                           <input className="input" placeholder="e.g. Electronics" />
                         </div>
                         <div>
-                          <label className="text-xs font-medium text-muted mb-1.5 block">Weight</label>
-                          <input className="input" placeholder="e.g. 28 tons" />
+                          <label className="text-xs font-medium text-muted mb-1.5 block">Weight (kg)</label>
+                          <input className="input" placeholder="e.g. 28000" type="number" />
                         </div>
                         <div className="col-span-2">
                           <label className="text-xs font-medium text-muted mb-1.5 block">Special Instructions</label>
@@ -261,28 +262,7 @@ export default function TripsPage() {
                   {wizardStep === 2 && (
                     <div className="space-y-4">
                       <h3 className="text-sm font-semibold text-dark">Assign Vehicle & Driver</h3>
-                      <div>
-                        <label className="text-xs font-medium text-muted mb-1.5 block">Select Vehicle</label>
-                        <div className="grid grid-cols-2 gap-2">
-                          {vehicles.filter(v => v.status === "available").map((v) => (
-                            <div key={v.id} className="p-3 rounded-xl border border-border/50 hover:border-primary/30 hover:bg-primary/5 transition-all cursor-pointer">
-                              <p className="text-sm font-semibold text-dark">{v.name}</p>
-                              <p className="text-xs text-muted">{v.capacity} · {v.fuelType}</p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-muted mb-1.5 block">Select Driver</label>
-                        <div className="grid grid-cols-2 gap-2">
-                          {drivers.filter(d => d.status === "active").map((d) => (
-                            <div key={d.id} className="p-3 rounded-xl border border-border/50 hover:border-primary/30 hover:bg-primary/5 transition-all cursor-pointer">
-                              <p className="text-sm font-semibold text-dark">{d.name}</p>
-                              <p className="text-xs text-muted">Safety: {d.safetyScore}% · {d.experience}</p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+                      <p className="text-xs text-muted">Select from available resources in the system.</p>
                     </div>
                   )}
                   {wizardStep === 3 && (
@@ -290,12 +270,8 @@ export default function TripsPage() {
                       <h3 className="text-sm font-semibold text-dark">Review Trip</h3>
                       <div className="p-4 bg-gray-50 rounded-xl space-y-3">
                         {[
-                          { label: "Route", value: "Mumbai → Delhi" },
-                          { label: "Distance", value: "1,400 km" },
-                          { label: "Cargo", value: "Electronics (28 tons)" },
-                          { label: "Vehicle", value: "Volvo FH16 (VH-002)" },
-                          { label: "Driver", value: "Rajesh Kumar (DR-001)" },
-                          { label: "Start Date", value: "Jul 13, 2026" },
+                          { label: "Status", value: "Draft" },
+                          { label: "Route", value: "Source → Destination" },
                         ].map((item) => (
                           <div key={item.label} className="flex items-center justify-between">
                             <span className="text-xs text-muted">{item.label}</span>
@@ -307,26 +283,18 @@ export default function TripsPage() {
                   )}
                 </div>
 
-                {/* Wizard Footer */}
                 <div className="flex items-center justify-between p-6 border-t border-border/50">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => wizardStep > 0 ? setWizardStep(wizardStep - 1) : setShowWizard(false)}
-                  >
+                  <Button variant="ghost" size="sm" onClick={() => wizardStep > 0 ? setWizardStep(wizardStep - 1) : setShowWizard(false)}>
                     {wizardStep > 0 ? "Back" : "Cancel"}
                   </Button>
-                  <Button
-                    size="sm"
-                    onClick={() => {
-                      if (wizardStep < tripSteps.length - 1) {
-                        setWizardStep(wizardStep + 1);
-                      } else {
-                        setShowWizard(false);
-                        setWizardStep(0);
-                      }
-                    }}
-                  >
+                  <Button size="sm" onClick={() => {
+                    if (wizardStep < tripSteps.length - 1) {
+                      setWizardStep(wizardStep + 1);
+                    } else {
+                      setShowWizard(false);
+                      setWizardStep(0);
+                    }
+                  }}>
                     {wizardStep < tripSteps.length - 1 ? (
                       <>Next <ChevronRight className="h-4 w-4" /></>
                     ) : (

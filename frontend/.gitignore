@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
@@ -41,6 +42,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 =======
+=======
+>>>>>>> b944a8533938cd847ed056f594ee37b5f49d8f25
 # Logs
 logs
 *.log
@@ -65,4 +68,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+<<<<<<< HEAD
 >>>>>>> 7cca2e5b58475873991b06752fbd26735e668df1
+=======
+>>>>>>> b944a8533938cd847ed056f594ee37b5f49d8f25

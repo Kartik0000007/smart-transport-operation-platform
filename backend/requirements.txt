@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 fastapi>=0.115.0
 uvicorn[standard]>=0.32.0
 sqlalchemy>=2.0.36
@@ -12,6 +13,8 @@ psycopg[binary]>=3.2.0
 python-dotenv>=1.0.1
 bcrypt>=4.2.0
 =======
+=======
+>>>>>>> b944a8533938cd847ed056f594ee37b5f49d8f25
 fastapi==0.133.1
 uvicorn[standard]==0.41.0
 sqlalchemy==2.0.30
@@ -22,4 +25,7 @@ passlib[bcrypt]==1.7.4
 python-multipart==0.0.9
 psycopg2-binary==2.9.9
 python-dotenv==1.0.1
+<<<<<<< HEAD
 >>>>>>> 7cca2e5b58475873991b06752fbd26735e668df1
+=======
+>>>>>>> b944a8533938cd847ed056f594ee37b5f49d8f25

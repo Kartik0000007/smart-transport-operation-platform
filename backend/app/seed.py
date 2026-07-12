@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 """Seed the transitops database with sample data."""
 import sys
 import os
@@ -109,6 +110,8 @@ def seed():
 if __name__ == "__main__":
     seed()
 =======
+=======
+>>>>>>> b944a8533938cd847ed056f594ee37b5f49d8f25
 """Seed the database with a default admin user and sample fleet data."""
 import sys
 import os
@@ -499,4 +502,7 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+<<<<<<< HEAD
 >>>>>>> 7cca2e5b58475873991b06752fbd26735e668df1
+=======
+>>>>>>> b944a8533938cd847ed056f594ee37b5f49d8f25
