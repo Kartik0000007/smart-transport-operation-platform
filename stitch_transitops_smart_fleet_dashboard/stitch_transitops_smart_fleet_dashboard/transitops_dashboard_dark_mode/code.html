@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TransitOps Executive Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .dark .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .inner-glow {
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+        }
+        .chart-gradient {
+            background: linear-gradient(180deg, rgba(37, 99, 235, 0.1) 0%, rgba(37, 99, 235, 0) 100%);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E2E8F0;
+            border-radius: 10px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #CBD5E1;
+        }
+        .dark ::-webkit-scrollbar-thumb:hover {
+            background: #64748B;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-container": "#2563eb",
+                        "primary": "#004ac6",
+                        "surface-container-low": "#f3f3fe",
+                        "surface-container-high": "#e7e7f3",
+                        "surface-bright": "#faf8ff",
+                        "on-primary-fixed": "#00174b",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "on-secondary": "#ffffff",
+                        "surface-tint": "#0053db",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "secondary-fixed": "#dae2fd",
+                        "on-tertiary-fixed": "#360f00",
+                        "on-tertiary": "#ffffff",
+                        "on-tertiary-fixed-variant": "#7d2d00",
+                        "error-container": "#ffdad6",
+                        "on-tertiary-container": "#ffede6",
+                        "inverse-surface": "#2e3039",
+                        "background": "#faf8ff",
+                        "on-error-container": "#93000a",
+                        "on-secondary-fixed": "#131b2e",
+                        "surface-container-highest": "#e1e2ed",
+                        "tertiary-fixed": "#ffdbcd",
+                        "on-surface-variant": "#434655",
+                        "inverse-primary": "#b4c5ff",
+                        "tertiary-container": "#bc4800",
+                        "tertiary": "#943700",
+                        "tertiary-fixed-dim": "#ffb596",
+                        "surface-container": "#ededf9",
+                        "surface-dim": "#d9d9e5",
+                        "outline": "#737686",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-container": "#eeefff",
+                        "on-primary": "#ffffff",
+                        "primary-fixed": "#dbe1ff",
+                        "on-secondary-fixed-variant": "#3f465c",
+                        "on-surface": "#191b23",
+                        "outline-variant": "#c3c6d7",
+                        "surface-variant": "#e1e2ed",
+                        "error": "#ba1a1a",
+                        "secondary": "#565e74",
+                        "inverse-on-surface": "#f0f0fb",
+                        "surface": "#faf8ff",
+                        "on-background": "#191b23",
+                        "on-secondary-container": "#5c647a",
+                        "secondary-container": "#dae2fd",
+                        "on-error": "#ffffff",
+                        "secondary-fixed-dim": "#bec6e0"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "margin-page": "32px",
+                        "gutter": "24px",
+                        "sidebar-width": "260px",
+                        "container-max": "1440px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "mono-sm": ["JetBrains Mono"],
+                        "headline-lg": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "label-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "mono-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "headline-md": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background dark:bg-[#0F172A] font-body-md text-on-background dark:text-white min-h-screen flex overflow-x-hidden transition-colors duration-300">
+<!-- SideNavBar Anchor -->
+<aside class="fixed left-0 top-0 h-screen w-[260px] bg-[#0F172A] dark:bg-[#0F172A] text-white flex flex-col z-50 transition-all duration-300 border-r border-transparent dark:border-white/10" id="sidebar">
+<div class="px-6 py-8 flex flex-col h-full">
+<div class="flex items-center gap-3 mb-10">
+<div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-2xl">local_shipping</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-white tracking-tight">TransitOps</h1>
+<p class="text-[10px] uppercase tracking-widest text-white/40 font-bold">Enterprise Logistics</p>
+</div>
+</div>
+<nav class="flex-grow space-y-1">
+<!-- Dashboard Active -->
+<div class="flex items-center gap-4 px-4 py-3 rounded-lg text-white border-l-4 border-primary bg-white/5 cursor-pointer">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="font-medium">Dashboard</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-3 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+<span class="material-symbols-outlined">directions_car</span>
+<span class="font-medium">Fleet</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-3 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+<span class="material-symbols-outlined">person</span>
+<span class="font-medium">Drivers</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-3 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+<span class="material-symbols-outlined">route</span>
+<span class="font-medium">Trips</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-3 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+<span class="material-symbols-outlined">build</span>
+<span class="font-medium">Maintenance</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-3 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+<span class="material-symbols-outlined">local_gas_station</span>
+<span class="font-medium">Fuel</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-3 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-medium">Expenses</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-3 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+<span class="material-symbols-outlined">bar_chart</span>
+<span class="font-medium">Reports</span>
+</div>
+</nav>
+<div class="mt-auto space-y-1 pt-6 border-t border-white/10">
+<div class="flex items-center gap-4 px-4 py-3 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+<span class="material-symbols-outlined">notifications</span>
+<span class="font-medium">Notifications</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-3 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-medium">Settings</span>
+</div>
+<div class="mt-4 px-4 py-3 flex items-center gap-3">
+<img class="w-10 h-10 rounded-full border-2 border-white/20" data-alt="A professional headshot of a corporate logistics executive with a friendly expression, set against a blurred modern office background. The lighting is crisp and professional, matching the high-end enterprise aesthetic of TransitOps." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrhOYQeaKvQQiwysCchqks2kGtOII4kquo1hb5eCcCA0TIP9IwY0mHCE-G-y0oBD7nMbWmRHKM__JxAoP7a5gjN2DjpMZEWrWs09a46RubjdZStL5WDt6UERPFp0yVstWWmpyk-vFiOQzZGUWbIyfdtUM3Rpl-yEVJ7F2Wo8c-VpxTXYV4oT9ajROxjE2n1ZITDGLYuhidzGx_iTiuAQr5ETbSij_XWoGdT5F3gVbUteKmQh82lHo9DxkZFZ_NqnfdALQ_81pTu6o"/>
+<div class="overflow-hidden">
+<p class="font-bold text-sm truncate">Marcus Chen</p>
+<p class="text-xs text-white/40">Head of Operations</p>
+</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-grow ml-[260px] min-h-screen flex flex-col relative">
+<!-- TopNavBar Anchor -->
+<header class="sticky top-0 right-0 z-40 w-full h-16 bg-surface/80 dark:bg-[#0F172A]/80 backdrop-blur-md border-b border-outline-variant/30 dark:border-white/10 flex justify-between items-center px-8 transition-colors duration-300">
+<div class="flex items-center gap-4 w-1/3">
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant dark:text-gray-400 text-xl">search</span>
+<input class="w-full bg-surface-container-low dark:bg-[#1E293B] dark:text-white border-none rounded-lg pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-primary/20 transition-all outline-none" placeholder="Search fleet, trips, or drivers..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="hidden md:flex items-center gap-2 text-on-surface-variant dark:text-gray-300 font-medium">
+<span class="material-symbols-outlined text-sm">calendar_today</span>
+<span class="text-sm">Jan 24, 2024</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="w-10 h-10 rounded-full hover:bg-surface-container-high dark:hover:bg-[#1E293B] transition-all flex items-center justify-center relative dark:text-white">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border-2 border-surface dark:border-[#0F172A]"></span>
+</button>
+<button class="w-10 h-10 rounded-full hover:bg-surface-container-high dark:hover:bg-[#1E293B] transition-all flex items-center justify-center dark:text-white" id="theme-toggle">
+<span class="material-symbols-outlined" id="theme-icon">dark_mode</span>
+</button>
+<div class="h-8 w-[1px] bg-outline-variant/30 dark:bg-white/20 mx-2"></div>
+<div class="flex items-center gap-3 cursor-pointer group">
+<div class="text-right">
+<p class="text-xs font-bold leading-tight group-hover:text-primary transition-colors dark:text-white">TransitOps HQ</p>
+<p class="text-[10px] text-on-surface-variant dark:text-gray-400">Global Dashboard</p>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Scrollable Dashboard Content -->
+<div class="p-8 space-y-8">
+<!-- Glassmorphism KPI Top Section -->
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+<div class="glass-card rounded-xl p-5 flex flex-col justify-between group transition-all hover:scale-[1.02] cursor-default">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-primary-container dark:text-primary bg-primary-container/10 dark:bg-primary/20 p-2 rounded-lg">directions_car</span>
+<span class="text-xs font-bold text-primary dark:text-primary-container font-mono-sm">+12%</span>
+</div>
+<div class="mt-4">
+<p class="text-label-md text-on-surface-variant dark:text-gray-400">Total Vehicles</p>
+<h2 class="text-headline-md font-extrabold mt-1 dark:text-white">542</h2>
+</div>
+</div>
+<div class="glass-card rounded-xl p-5 flex flex-col justify-between group transition-all hover:scale-[1.02] cursor-default">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-green-600 bg-green-100 dark:bg-green-900/30 dark:text-green-400 p-2 rounded-lg">check_circle</span>
+<span class="text-xs font-bold text-green-600 dark:text-green-400 font-mono-sm">Stable</span>
+</div>
+<div class="mt-4">
+<p class="text-label-md text-on-surface-variant dark:text-gray-400">Available</p>
+<h2 class="text-headline-md font-extrabold mt-1 dark:text-white">128</h2>
+</div>
+</div>
+<div class="glass-card rounded-xl p-5 flex flex-col justify-between group transition-all hover:scale-[1.02] cursor-default">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-blue-600 bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400 p-2 rounded-lg">local_shipping</span>
+<span class="text-xs font-bold text-blue-600 dark:text-blue-400 font-mono-sm">Active</span>
+</div>
+<div class="mt-4">
+<p class="text-label-md text-on-surface-variant dark:text-gray-400">On Trip</p>
+<h2 class="text-headline-md font-extrabold mt-1 dark:text-white">384</h2>
+</div>
+</div>
+<div class="glass-card rounded-xl p-5 flex flex-col justify-between group transition-all hover:scale-[1.02] cursor-default">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-error bg-error-container/30 dark:bg-error/20 dark:text-red-400 p-2 rounded-lg">build</span>
+<span class="text-xs font-bold text-error dark:text-red-400 font-mono-sm">-3%</span>
+</div>
+<div class="mt-4">
+<p class="text-label-md text-on-surface-variant dark:text-gray-400">Maintenance</p>
+<h2 class="text-headline-md font-extrabold mt-1 dark:text-white">30</h2>
+</div>
+</div>
+<div class="glass-card rounded-xl p-5 flex flex-col justify-between group transition-all hover:scale-[1.02] cursor-default">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-tertiary dark:text-orange-400 bg-tertiary-fixed/30 dark:bg-orange-500/20 p-2 rounded-lg">route</span>
+<span class="text-xs font-bold text-tertiary dark:text-orange-400 font-mono-sm">+24</span>
+</div>
+<div class="mt-4">
+<p class="text-label-md text-on-surface-variant dark:text-gray-400">Active Trips</p>
+<h2 class="text-headline-md font-extrabold mt-1 dark:text-white">412</h2>
+</div>
+</div>
+<div class="glass-card rounded-xl p-5 flex flex-col justify-between group transition-all hover:scale-[1.02] cursor-default border-primary/20 dark:border-primary/50 bg-primary/5 dark:bg-primary/10">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-primary dark:text-white bg-white dark:bg-primary p-2 rounded-lg shadow-sm">insights</span>
+<span class="text-xs font-bold text-primary dark:text-primary-fixed-dim font-mono-sm">Optimal</span>
+</div>
+<div class="mt-4">
+<p class="text-label-md text-primary dark:text-primary-fixed-dim font-bold">Fleet Utilization</p>
+<h2 class="text-headline-md font-extrabold mt-1 text-primary dark:text-white">89%</h2>
+</div>
+</div>
+</section>
+<!-- Main Charts Bento Grid -->
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Monthly Revenue Line Chart -->
+<div class="lg:col-span-2 bg-white dark:bg-[#1E293B] rounded-xl shadow-sm border border-outline-variant/30 dark:border-white/10 p-6 transition-colors duration-300">
+<div class="flex justify-between items-center mb-6">
+<div>
+<h3 class="font-headline-md text-headline-md font-bold text-on-surface dark:text-white">Monthly Revenue</h3>
+<p class="text-sm text-on-surface-variant dark:text-gray-400">Financial performance across all regions</p>
+</div>
+<div class="flex gap-2">
+<button class="px-3 py-1.5 text-xs font-bold bg-surface-container-low dark:bg-[#0F172A] dark:text-white rounded-lg hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-all">Week</button>
+<button class="px-3 py-1.5 text-xs font-bold bg-primary text-white rounded-lg transition-all shadow-sm">Month</button>
+<button class="px-3 py-1.5 text-xs font-bold bg-surface-container-low dark:bg-[#0F172A] dark:text-white rounded-lg hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-all">Year</button>
+</div>
+</div>
+<div class="h-64 w-full relative">
+<div class="absolute inset-0 flex items-end justify-between px-2">
+<!-- Visual placeholder for chart -->
+<div class="w-full h-full chart-gradient relative overflow-hidden rounded-lg">
+<svg class="w-full h-full" preserveaspectratio="none">
+<path d="M0,180 C50,150 100,160 150,120 S250,100 300,140 S400,60 500,80 S600,40 700,90 S800,20 1000,50 V200 H0 Z" fill="url(#grad1)" stroke="#2563EB" stroke-width="3"></path>
+<defs>
+<lineargradient id="grad1" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:rgba(37,99,235,0.2);stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:rgba(37,99,235,0);stop-opacity:1"></stop>
+</lineargradient>
+</defs>
+</svg>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-6 text-center mt-4 text-[10px] font-bold text-on-surface-variant dark:text-gray-400 tracking-wider uppercase">
+<span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+</div>
+</div>
+<!-- Fleet Status Pie Chart -->
+<div class="bg-white dark:bg-[#1E293B] rounded-xl shadow-sm border border-outline-variant/30 dark:border-white/10 p-6 flex flex-col transition-colors duration-300">
+<h3 class="font-headline-md text-headline-md font-bold text-on-surface dark:text-white mb-6">Fleet Status</h3>
+<div class="flex-grow flex items-center justify-center relative">
+<div class="w-48 h-48 rounded-full border-[16px] border-primary-container relative flex items-center justify-center">
+<div class="absolute inset-0 w-full h-full rounded-full border-[16px] border-green-500 border-t-transparent border-l-transparent rotate-45"></div>
+<div class="text-center">
+<span class="text-display-lg font-display-lg block leading-none dark:text-white">542</span>
+<span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant dark:text-gray-400">Vehicles</span>
+</div>
+</div>
+</div>
+<div class="mt-6 space-y-3 dark:text-gray-300">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-primary"></div>
+<span class="text-sm font-medium">On Trip</span>
+</div>
+<span class="text-sm font-bold dark:text-white">71%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-green-500"></div>
+<span class="text-sm font-medium">Available</span>
+</div>
+<span class="text-sm font-bold dark:text-white">23%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-error"></div>
+<span class="text-sm font-medium">Maintenance</span>
+</div>
+<span class="text-sm font-bold dark:text-white">6%</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Bottom Data Section -->
+<section class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+<!-- Recent Trips Table Widget -->
+<div class="xl:col-span-2 bg-white dark:bg-[#1E293B] rounded-xl shadow-sm border border-outline-variant/30 dark:border-white/10 overflow-hidden transition-colors duration-300">
+<div class="p-6 border-b border-outline-variant/30 dark:border-white/10 flex justify-between items-center">
+<h3 class="font-headline-md text-headline-md font-bold text-on-surface dark:text-white">Recent Trips</h3>
+<button class="text-primary dark:text-primary-fixed-dim text-sm font-bold hover:underline">View All</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead class="bg-surface-container-low/50 dark:bg-[#0F172A]/50 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant dark:text-gray-400">
+<tr>
+<th class="px-6 py-4">Trip ID</th>
+<th class="px-6 py-4">Vehicle</th>
+<th class="px-6 py-4">Driver</th>
+<th class="px-6 py-4">Destination</th>
+<th class="px-6 py-4 text-right">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/20 dark:divide-white/10">
+<tr class="hover:bg-surface dark:hover:bg-white/5 transition-colors cursor-pointer group">
+<td class="px-6 py-4 font-mono-sm text-xs dark:text-gray-300">TRP-9402</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-surface-container-high dark:bg-[#0F172A] flex items-center justify-center">
+<span class="material-symbols-outlined text-sm dark:text-white">local_shipping</span>
+</div>
+<span class="text-sm font-bold dark:text-white">Volvo FH16</span>
+</div>
+</td>
+<td class="px-6 py-4 text-sm dark:text-gray-300">Alex Rivera</td>
+<td class="px-6 py-4 text-sm dark:text-gray-300">Chicago, IL</td>
+<td class="px-6 py-4 text-right">
+<span class="px-2 py-1 rounded-full bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400 text-[10px] font-bold">IN TRANSIT</span>
+</td>
+</tr>
+<tr class="hover:bg-surface dark:hover:bg-white/5 transition-colors cursor-pointer group">
+<td class="px-6 py-4 font-mono-sm text-xs dark:text-gray-300">TRP-9388</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-surface-container-high dark:bg-[#0F172A] flex items-center justify-center">
+<span class="material-symbols-outlined text-sm dark:text-white">directions_car</span>
+</div>
+<span class="text-sm font-bold dark:text-white">Ford Transit</span>
+</div>
+</td>
+<td class="px-6 py-4 text-sm dark:text-gray-300">Sarah Jenkins</td>
+<td class="px-6 py-4 text-sm dark:text-gray-300">Austin, TX</td>
+<td class="px-6 py-4 text-right">
+<span class="px-2 py-1 rounded-full bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary-fixed-dim text-[10px] font-bold">LOADED</span>
+</td>
+</tr>
+<tr class="hover:bg-surface dark:hover:bg-white/5 transition-colors cursor-pointer group">
+<td class="px-6 py-4 font-mono-sm text-xs dark:text-gray-300">TRP-9375</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-surface-container-high dark:bg-[#0F172A] flex items-center justify-center">
+<span class="material-symbols-outlined text-sm dark:text-white">local_shipping</span>
+</div>
+<span class="text-sm font-bold dark:text-white">Kenworth T680</span>
+</div>
+</td>
+<td class="px-6 py-4 text-sm dark:text-gray-300">Mike Thompson</td>
+<td class="px-6 py-4 text-sm dark:text-gray-300">Seattle, WA</td>
+<td class="px-6 py-4 text-right">
+<span class="px-2 py-1 rounded-full bg-surface-container-high dark:bg-[#0F172A] text-on-surface-variant dark:text-gray-400 text-[10px] font-bold">DELAYED</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Alerts & Notifications Cluster -->
+<div class="space-y-6">
+<!-- Fuel Cost Bar Chart Widget -->
+<div class="bg-white dark:bg-[#1E293B] rounded-xl shadow-sm border border-outline-variant/30 dark:border-white/10 p-6 transition-colors duration-300">
+<h3 class="font-headline-md text-headline-md font-bold text-on-surface dark:text-white mb-4">Fuel Efficiency</h3>
+<div class="flex items-end justify-between h-32 gap-2">
+<div class="w-full bg-primary-container/20 dark:bg-primary/20 rounded-t-sm h-[60%] relative group">
+<div class="absolute inset-x-0 bottom-0 bg-primary-container dark:bg-primary h-[40%] rounded-t-sm group-hover:h-[45%] transition-all"></div>
+</div>
+<div class="w-full bg-primary-container/20 dark:bg-primary/20 rounded-t-sm h-[80%] relative group">
+<div class="absolute inset-x-0 bottom-0 bg-primary-container dark:bg-primary h-[70%] rounded-t-sm group-hover:h-[75%] transition-all"></div>
+</div>
+<div class="w-full bg-primary-container/20 dark:bg-primary/20 rounded-t-sm h-[50%] relative group">
+<div class="absolute inset-x-0 bottom-0 bg-primary-container dark:bg-primary h-[45%] rounded-t-sm group-hover:h-[50%] transition-all"></div>
+</div>
+<div class="w-full bg-primary-container/20 dark:bg-primary/20 rounded-t-sm h-[90%] relative group">
+<div class="absolute inset-x-0 bottom-0 bg-primary-container dark:bg-primary h-[85%] rounded-t-sm group-hover:h-[90%] transition-all"></div>
+</div>
+<div class="w-full bg-primary-container/20 dark:bg-primary/20 rounded-t-sm h-[70%] relative group">
+<div class="absolute inset-x-0 bottom-0 bg-primary-container dark:bg-primary h-[60%] rounded-t-sm group-hover:h-[65%] transition-all"></div>
+</div>
+</div>
+<div class="flex justify-between mt-2 text-[10px] font-bold text-on-surface-variant dark:text-gray-400">
+<span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span>
+</div>
+</div>
+<!-- Upcoming Maintenance -->
+<div class="bg-white dark:bg-[#1E293B] rounded-xl shadow-sm border border-outline-variant/30 dark:border-white/10 p-6 transition-colors duration-300">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-headline-md text-headline-md font-bold text-on-surface dark:text-white">Maintenance</h3>
+<span class="material-symbols-outlined text-on-surface-variant dark:text-gray-400 cursor-pointer">more_horiz</span>
+</div>
+<div class="space-y-4">
+<div class="flex items-start gap-4 p-3 rounded-lg bg-error-container/10 dark:bg-error/10 border border-error/10 dark:border-error/20">
+<div class="w-10 h-10 rounded-full bg-error-container dark:bg-error/20 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-error dark:text-red-400 text-xl">warning</span>
+</div>
+<div>
+<p class="text-sm font-bold dark:text-white">Brake System Overhaul</p>
+<p class="text-xs text-on-surface-variant dark:text-gray-400">Vehicle #4122 • Tomorrow</p>
+</div>
+</div>
+<div class="flex items-start gap-4 p-3 rounded-lg bg-surface-container-low dark:bg-[#0F172A] border border-outline-variant/20 dark:border-white/5">
+<div class="w-10 h-10 rounded-full bg-surface-container-high dark:bg-[#1E293B] flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-surface-variant dark:text-gray-300 text-xl">build</span>
+</div>
+<div>
+<p class="text-sm font-bold dark:text-white">Oil &amp; Filter Change</p>
+<p class="text-xs text-on-surface-variant dark:text-gray-400">Vehicle #2201 • Jan 28</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Quick Actions FAB -->
+<div class="fixed bottom-10 right-10 flex flex-col items-end gap-4 group">
+<!-- Hidden sub-actions that appear on hover -->
+<div class="flex flex-col gap-3 mb-2 opacity-0 translate-y-10 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-300">
+<button class="flex items-center gap-3 bg-white dark:bg-[#1E293B] text-on-surface dark:text-white px-4 py-2 rounded-lg shadow-xl border border-outline-variant/30 dark:border-white/10 hover:bg-surface-container-high dark:hover:bg-[#0F172A] transition-all">
+<span class="text-sm font-bold">Create Trip</span>
+<span class="material-symbols-outlined bg-tertiary-fixed dark:bg-tertiary-container/30 text-tertiary dark:text-orange-400 p-1.5 rounded-md text-base">route</span>
+</button>
+<button class="flex items-center gap-3 bg-white dark:bg-[#1E293B] text-on-surface dark:text-white px-4 py-2 rounded-lg shadow-xl border border-outline-variant/30 dark:border-white/10 hover:bg-surface-container-high dark:hover:bg-[#0F172A] transition-all">
+<span class="text-sm font-bold">Add Vehicle</span>
+<span class="material-symbols-outlined bg-secondary-fixed dark:bg-secondary/30 text-primary dark:text-primary-fixed-dim p-1.5 rounded-md text-base">add_circle</span>
+</button>
+</div>
+<button class="w-14 h-14 bg-primary text-white rounded-full flex items-center justify-center shadow-[0_10px_20px_rgba(37,99,235,0.3)] hover:scale-110 active:scale-95 transition-all duration-200">
+<span class="material-symbols-outlined text-2xl">add</span>
+</button>
+</div>
+</main>
+<script>
+        // Simple interactivity for the dashboard
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.classList.add('shadow-lg');
+            });
+            card.addEventListener('mouseleave', () => {
+                card.classList.remove('shadow-lg');
+            });
+        });
+
+        // Search bar focus effect
+        const searchInput = document.querySelector('input[type="text"]');
+        searchInput.addEventListener('focus', () => {
+            searchInput.parentElement.classList.add('ring-2', 'ring-primary/20');
+        });
+        searchInput.addEventListener('blur', () => {
+            searchInput.parentElement.classList.remove('ring-2', 'ring-primary/20');
+        });
+
+        // Theme Toggle Logic
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const html = document.documentElement;
+
+        themeToggleBtn.addEventListener('click', () => {
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                themeIcon.textContent = 'dark_mode';
+            } else {
+                html.classList.remove('light');
+                html.classList.add('dark');
+                themeIcon.textContent = 'light_mode';
+            }
+        });
+    </script>
+</body></html>
