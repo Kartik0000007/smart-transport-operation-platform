@@ -3,8 +3,8 @@
 import { MainLayout } from "@/components/layout/main-layout";
 import { AnimatedCard } from "@/components/ui/animated-card";
 import { Button } from "@/components/ui/button";
+import { useFuelLogs, useFuelStats } from "@/hooks/use-api";
 import { motion } from "framer-motion";
-import { fuelRecords, fuelCostData } from "@/data/mock-data";
 import { formatCurrency } from "@/lib/utils";
 import {
   Fuel,
@@ -15,6 +15,7 @@ import {
   Download,
   Plus,
   MapPin,
+  Loader2,
 } from "lucide-react";
 import {
   BarChart,
@@ -27,11 +28,18 @@ import {
   LineChart,
   Line,
 } from "recharts";
+import { fuelCostData } from "@/data/mock-data";
 
 export default function FuelPage() {
-  const totalCost = fuelRecords.reduce((sum, r) => sum + r.cost, 0);
-  const totalLiters = fuelRecords.reduce((sum, r) => sum + r.liters, 0);
-  const avgMileage = (fuelRecords.reduce((sum, r) => sum + r.mileage, 0) / fuelRecords.length).toFixed(1);
+  const { data: fuelLogs, loading } = useFuelLogs();
+  const { data: fuelStats } = useFuelStats();
+
+  const records = fuelLogs || [];
+  const totalCost = fuelStats?.monthly_fuel_cost ?? records.reduce((sum, r) => sum + r.price_total, 0);
+  const totalLiters = fuelStats?.total_volume ?? records.reduce((sum, r) => sum + r.quantity_litres, 0);
+  const avgMileage = records.length > 0
+    ? (records.reduce((sum, r) => sum + (r.quantity_litres > 0 ? r.price_total / r.quantity_litres : 0), 0) / records.length).toFixed(1)
+    : "–";
 
   return (
     <MainLayout>
@@ -58,8 +66,8 @@ export default function FuelPage() {
           {[
             { label: "Total Fuel Cost", value: `$${(totalCost / 1000).toFixed(1)}K`, icon: <DollarSign className="h-5 w-5 text-primary" />, color: "bg-primary/10", trend: "+8.5%", trendUp: true },
             { label: "Total Liters", value: `${totalLiters.toLocaleString()}L`, icon: <Fuel className="h-5 w-5 text-warning" />, color: "bg-warning/10", trend: "+5.2%", trendUp: true },
-            { label: "Avg Mileage", value: `${avgMileage} km/L`, icon: <Gauge className="h-5 w-5 text-success" />, color: "bg-success/10", trend: "-2.1%", trendUp: false },
-            { label: "Fuel Efficiency", value: "4.1 km/L", icon: <TrendingUp className="h-5 w-5 text-primary" />, color: "bg-primary/10", trend: "+3.4%", trendUp: true },
+            { label: "Avg Cost/Liter", value: `$${avgMileage}`, icon: <Gauge className="h-5 w-5 text-success" />, color: "bg-success/10", trend: "-2.1%", trendUp: false },
+            { label: "Fuel Efficiency", value: fuelStats?.avg_efficiency ? `${fuelStats.avg_efficiency} km/L` : "–", icon: <TrendingUp className="h-5 w-5 text-primary" />, color: "bg-primary/10", trend: "+3.4%", trendUp: true },
           ].map((stat, i) => (
             <AnimatedCard key={stat.label} delay={i * 0.05} className="p-5">
               <div className="flex items-start justify-between">
@@ -112,7 +120,15 @@ export default function FuelPage() {
           </AnimatedCard>
         </div>
 
+        {/* Loading */}
+        {loading && (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-8 w-8 text-primary animate-spin" />
+          </div>
+        )}
+
         {/* Fuel Logs Table */}
+        {!loading && (
         <AnimatedCard delay={0.3} className="overflow-hidden p-0">
           <div className="p-6 border-b border-border/50">
             <h3 className="section-title mb-0">Fuel Logs</h3>
@@ -127,35 +143,34 @@ export default function FuelPage() {
                   <th>Station</th>
                   <th>Liters</th>
                   <th>Cost</th>
-                  <th>Mileage</th>
                 </tr>
               </thead>
               <tbody>
-                {fuelRecords.map((record, index) => (
+                {records.map((record, index) => (
                   <motion.tr
                     key={record.id}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: index * 0.05 }}
                   >
-                    <td className="font-mono text-xs text-muted">{record.id}</td>
-                    <td className="font-semibold text-dark">{record.vehicle}</td>
-                    <td className="text-muted text-xs">{record.date}</td>
+                    <td className="font-mono text-xs text-muted">FL-{String(record.id).padStart(3, "0")}</td>
+                    <td className="font-semibold text-dark">{record.vehicle_registration || `Vehicle #${record.vehicle_id}`}</td>
+                    <td className="text-muted text-xs">{record.fuel_date || "N/A"}</td>
                     <td>
                       <div className="flex items-center gap-1.5">
                         <MapPin className="h-3 w-3 text-muted" />
-                        <span className="text-sm">{record.station}</span>
+                        <span className="text-sm">{record.station_name || "N/A"}</span>
                       </div>
                     </td>
-                    <td className="font-semibold">{record.liters}L</td>
-                    <td className="font-semibold">{formatCurrency(record.cost)}</td>
-                    <td className="text-success font-semibold">{record.mileage} km/L</td>
+                    <td className="font-semibold">{record.quantity_litres}L</td>
+                    <td className="font-semibold">{formatCurrency(record.price_total)}</td>
                   </motion.tr>
                 ))}
               </tbody>
             </table>
           </div>
         </AnimatedCard>
+        )}
       </div>
     </MainLayout>
   );

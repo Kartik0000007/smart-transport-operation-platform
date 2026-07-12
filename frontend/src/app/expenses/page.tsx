@@ -3,8 +3,8 @@
 import { MainLayout } from "@/components/layout/main-layout";
 import { AnimatedCard } from "@/components/ui/animated-card";
 import { Button } from "@/components/ui/button";
+import { useFuelLogs, useFuelStats, useMaintenanceLogs } from "@/hooks/use-api";
 import { motion } from "framer-motion";
-import { expenses } from "@/data/mock-data";
 import { formatCurrency } from "@/lib/utils";
 import {
   DollarSign,
@@ -12,8 +12,7 @@ import {
   Plus,
   Fuel,
   Wrench,
-  CreditCard,
-  Car,
+  Loader2,
 } from "lucide-react";
 import {
   PieChart,
@@ -37,26 +36,6 @@ const categoryColors: Record<string, string> = {
   Salary: "#EF4444",
 };
 
-const categoryIcons: Record<string, React.ReactNode> = {
-  Fuel: <Fuel className="h-4 w-4" />,
-  Maintenance: <Wrench className="h-4 w-4" />,
-  Tolls: <Car className="h-4 w-4" />,
-  Insurance: <CreditCard className="h-4 w-4" />,
-  Parking: <Car className="h-4 w-4" />,
-  Salary: <DollarSign className="h-4 w-4" />,
-};
-
-const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
-
-// Group by category
-const categoryData = Object.entries(
-  expenses.reduce((acc, e) => {
-    acc[e.category] = (acc[e.category] || 0) + e.amount;
-    return acc;
-  }, {} as Record<string, number>)
-).map(([name, value]) => ({ name, value }));
-
-// Monthly data (mock)
 const monthlyExpenses = [
   { month: "Jan", amount: 280000 },
   { month: "Feb", amount: 310000 },
@@ -70,10 +49,11 @@ const monthlyExpenses = [
 const CustomPieTooltip = ({ active, payload }: { active?: boolean; payload?: Array<{ payload: { name: string; value: number } }> }) => {
   if (active && payload && payload.length) {
     const data = payload[0].payload;
+    const total = payload[0].payload.value;
     return (
       <div className="bg-white rounded-xl border border-border/50 p-3 shadow-lg">
         <p className="text-xs font-semibold text-dark">{data.name}</p>
-        <p className="text-xs text-muted">{formatCurrency(data.value)} ({((data.value / totalExpenses) * 100).toFixed(1)}%)</p>
+        <p className="text-xs text-muted">{formatCurrency(data.value)}</p>
       </div>
     );
   }
@@ -81,6 +61,21 @@ const CustomPieTooltip = ({ active, payload }: { active?: boolean; payload?: Arr
 };
 
 export default function ExpensesPage() {
+  const { data: fuelLogs, loading: fuelLoading } = useFuelLogs();
+  const { data: fuelStats } = useFuelStats();
+  const { data: maintenanceLogs, loading: maintLoading } = useMaintenanceLogs();
+
+  const loading = fuelLoading || maintLoading;
+
+  const fuelTotal = fuelStats?.monthly_fuel_cost ?? (fuelLogs || []).reduce((sum, r) => sum + r.price_total, 0);
+  const maintenanceTotal = (maintenanceLogs || []).reduce((sum, r) => sum + r.cost, 0);
+  const totalExpenses = fuelTotal + maintenanceTotal;
+
+  const categoryData = [
+    { name: "Fuel", value: fuelTotal },
+    { name: "Maintenance", value: maintenanceTotal },
+  ].filter((d) => d.value > 0);
+
   return (
     <MainLayout>
       <div className="max-w-[1600px] mx-auto">
@@ -105,9 +100,9 @@ export default function ExpensesPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {[
             { label: "Total Expenses", value: `$${(totalExpenses / 1000).toFixed(1)}K`, color: "text-danger" },
-            { label: "Fuel", value: `$${(expenses.filter(e => e.category === "Fuel").reduce((s, e) => s + e.amount, 0) / 1000).toFixed(1)}K`, color: "text-primary" },
-            { label: "Maintenance", value: `$${(expenses.filter(e => e.category === "Maintenance").reduce((s, e) => s + e.amount, 0) / 1000).toFixed(1)}K`, color: "text-warning" },
-            { label: "Other", value: `$${(expenses.filter(e => !["Fuel", "Maintenance"].includes(e.category)).reduce((s, e) => s + e.amount, 0) / 1000).toFixed(1)}K`, color: "text-muted" },
+            { label: "Fuel", value: `$${(fuelTotal / 1000).toFixed(1)}K`, color: "text-primary" },
+            { label: "Maintenance", value: `$${(maintenanceTotal / 1000).toFixed(1)}K`, color: "text-warning" },
+            { label: "Other", value: "$0K", color: "text-muted" },
           ].map((stat, i) => (
             <AnimatedCard key={stat.label} delay={i * 0.05} className="p-5 text-center">
               <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
@@ -118,32 +113,26 @@ export default function ExpensesPage() {
 
         {/* Charts */}
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 mb-8">
-          {/* Pie Chart */}
           <AnimatedCard delay={0.2} className="p-6">
             <h3 className="section-title">Expenses by Category</h3>
             <div className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={categoryData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={70}
-                    outerRadius={100}
-                    paddingAngle={4}
-                    dataKey="value"
-                    strokeWidth={0}
-                    animationDuration={1200}
-                  >
-                    {categoryData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={categoryColors[entry.name] || "#94A3B8"} />
-                    ))}
-                  </Pie>
-                  <Tooltip content={<CustomPieTooltip />} />
-                </PieChart>
-              </ResponsiveContainer>
+              {loading ? (
+                <div className="flex items-center justify-center h-full"><Loader2 className="h-6 w-6 text-primary animate-spin" /></div>
+              ) : categoryData.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={categoryData} cx="50%" cy="50%" innerRadius={70} outerRadius={100} paddingAngle={4} dataKey="value" strokeWidth={0} animationDuration={1200}>
+                      {categoryData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={categoryColors[entry.name] || "#94A3B8"} />
+                      ))}
+                    </Pie>
+                    <Tooltip content={<CustomPieTooltip />} />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="flex items-center justify-center h-full text-muted text-sm">No expense data available</div>
+              )}
             </div>
-            {/* Legend */}
             <div className="grid grid-cols-2 gap-2 mt-4">
               {categoryData.map((item) => (
                 <div key={item.name} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 transition-colors">
@@ -151,13 +140,12 @@ export default function ExpensesPage() {
                     <span className="w-3 h-3 rounded-full" style={{ backgroundColor: categoryColors[item.name] || "#94A3B8" }} />
                     <span className="text-xs font-medium text-dark">{item.name}</span>
                   </div>
-                  <span className="text-xs text-muted">{((item.value / totalExpenses) * 100).toFixed(0)}%</span>
+                  <span className="text-xs text-muted">{totalExpenses > 0 ? ((item.value / totalExpenses) * 100).toFixed(0) : 0}%</span>
                 </div>
               ))}
             </div>
           </AnimatedCard>
 
-          {/* Bar Chart */}
           <AnimatedCard delay={0.25} className="p-6">
             <h3 className="section-title">Monthly Expenses</h3>
             <div className="h-[300px]">
@@ -174,10 +162,11 @@ export default function ExpensesPage() {
           </AnimatedCard>
         </div>
 
-        {/* Expense Table */}
+        {/* Combined Table */}
+        {!loading && (
         <AnimatedCard delay={0.3} className="overflow-hidden p-0">
           <div className="p-6 border-b border-border/50">
-            <h3 className="section-title mb-0">Expense History</h3>
+            <h3 className="section-title mb-0">Recent Expenses</h3>
           </div>
           <div className="overflow-x-auto">
             <table className="data-table">
@@ -185,42 +174,52 @@ export default function ExpensesPage() {
                 <tr>
                   <th>ID</th>
                   <th>Category</th>
-                  <th>Description</th>
+                  <th>Details</th>
                   <th>Vehicle</th>
                   <th>Date</th>
                   <th>Amount</th>
                 </tr>
               </thead>
               <tbody>
-                {expenses.map((expense, index) => (
-                  <motion.tr
-                    key={expense.id}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: index * 0.05 }}
-                  >
-                    <td className="font-mono text-xs text-muted">{expense.id}</td>
+                {fuelLogs?.slice(0, 5).map((record, index) => (
+                  <motion.tr key={`fuel-${record.id}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: index * 0.05 }}>
+                    <td className="font-mono text-xs text-muted">FL-{String(record.id).padStart(3, "0")}</td>
                     <td>
                       <div className="flex items-center gap-2">
-                        <div
-                          className="w-7 h-7 rounded-lg flex items-center justify-center"
-                          style={{ backgroundColor: `${categoryColors[expense.category] || "#94A3B8"}15`, color: categoryColors[expense.category] || "#94A3B8" }}
-                        >
-                          {categoryIcons[expense.category] || <DollarSign className="h-4 w-4" />}
+                        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${categoryColors["Fuel"]}15`, color: categoryColors["Fuel"] }}>
+                          <Fuel className="h-4 w-4" />
                         </div>
-                        <span className="text-sm font-medium">{expense.category}</span>
+                        <span className="text-sm font-medium">Fuel</span>
                       </div>
                     </td>
-                    <td className="text-muted text-sm">{expense.description}</td>
-                    <td className="font-semibold text-sm">{expense.vehicle}</td>
-                    <td className="text-muted text-xs">{expense.date}</td>
-                    <td className="font-bold text-dark">{formatCurrency(expense.amount)}</td>
+                    <td className="text-muted text-sm">{record.station_name || "Fuel fill-up"}</td>
+                    <td className="font-semibold text-sm">{record.vehicle_registration || `VH-${record.vehicle_id}`}</td>
+                    <td className="text-muted text-xs">{record.fuel_date || "N/A"}</td>
+                    <td className="font-bold text-dark">{formatCurrency(record.price_total)}</td>
+                  </motion.tr>
+                ))}
+                {maintenanceLogs?.slice(0, 5).map((record, index) => (
+                  <motion.tr key={`maint-${record.id}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: (index + 5) * 0.05 }}>
+                    <td className="font-mono text-xs text-muted">MT-{String(record.id).padStart(3, "0")}</td>
+                    <td>
+                      <div className="flex items-center gap-2">
+                        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${categoryColors["Maintenance"]}15`, color: categoryColors["Maintenance"] }}>
+                          <Wrench className="h-4 w-4" />
+                        </div>
+                        <span className="text-sm font-medium">Maintenance</span>
+                      </div>
+                    </td>
+                    <td className="text-muted text-sm">{record.service_type}</td>
+                    <td className="font-semibold text-sm">{record.vehicle_name || `VH-${record.vehicle_id}`}</td>
+                    <td className="text-muted text-xs">{record.service_date || "N/A"}</td>
+                    <td className="font-bold text-dark">{formatCurrency(record.cost)}</td>
                   </motion.tr>
                 ))}
               </tbody>
             </table>
           </div>
         </AnimatedCard>
+        )}
       </div>
     </MainLayout>
   );

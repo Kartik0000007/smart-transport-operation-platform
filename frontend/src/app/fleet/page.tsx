@@ -6,8 +6,8 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { useVehicles, useFleetStats, useFuelLogs, useMaintenanceLogs } from "@/hooks/use-api";
 import { motion, AnimatePresence } from "framer-motion";
-import { vehicles } from "@/data/mock-data";
 import {
   Plus,
   Download,
@@ -24,6 +24,7 @@ import {
   FileText,
   Route,
   Wrench,
+  Loader2,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -39,18 +40,23 @@ const statusColors: Record<string, string> = {
 export default function FleetPage() {
   const [activeFilter, setActiveFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedVehicle, setSelectedVehicle] = useState<typeof vehicles[0] | null>(null);
+  const [selectedVehicleIdx, setSelectedVehicleIdx] = useState<number | null>(null);
 
-  const filteredVehicles = vehicles.filter((v) => {
-    const matchesFilter =
-      activeFilter === "All" ||
-      v.status.replace("_", " ").toUpperCase() === activeFilter.toUpperCase();
+  const apiStatus = activeFilter === "All" ? undefined : activeFilter.toLowerCase().replace(" ", "_");
+  const { data: vehicles, loading } = useVehicles(apiStatus ? { status: apiStatus } : undefined);
+  const { data: stats } = useFleetStats();
+  const { data: fuelLogs } = useFuelLogs();
+  const { data: maintenanceLogs } = useMaintenanceLogs();
+
+  const filteredVehicles = (vehicles || []).filter((v) => {
     const matchesSearch =
       searchQuery === "" ||
       v.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       v.registration.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesFilter && matchesSearch;
+    return matchesSearch;
   });
+
+  const selectedVehicle = selectedVehicleIdx !== null ? filteredVehicles[selectedVehicleIdx] : null;
 
   return (
     <MainLayout>
@@ -76,10 +82,10 @@ export default function FleetPage() {
         {/* Stats Bar */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
           {[
-            { label: "Total Fleet", value: "10", color: "text-primary", icon: <Truck className="h-5 w-5 text-primary" /> },
-            { label: "Available", value: "4", color: "text-success", icon: <Gauge className="h-5 w-5 text-success" /> },
-            { label: "On Trip", value: "3", color: "text-primary", icon: <Route className="h-5 w-5 text-primary" /> },
-            { label: "In Service", value: "3", color: "text-warning", icon: <Wrench className="h-5 w-5 text-warning" /> },
+            { label: "Total Fleet", value: String(stats?.total_fleet ?? vehicles?.length ?? "–"), color: "text-primary", icon: <Truck className="h-5 w-5 text-primary" /> },
+            { label: "Available", value: String(stats?.active_trucks ?? vehicles?.filter(v => v.status === "available").length ?? "–"), color: "text-success", icon: <Gauge className="h-5 w-5 text-success" /> },
+            { label: "On Trip", value: String(stats?.on_road_trips ?? vehicles?.filter(v => v.status === "on_trip").length ?? "–"), color: "text-primary", icon: <Route className="h-5 w-5 text-primary" /> },
+            { label: "In Service", value: String(stats?.in_maintenance ?? vehicles?.filter(v => v.status === "maintenance").length ?? "–"), color: "text-warning", icon: <Wrench className="h-5 w-5 text-warning" /> },
           ].map((stat, i) => (
             <AnimatedCard key={stat.label} delay={i * 0.05} className="p-4">
               <div className="flex items-center gap-3">
@@ -119,7 +125,15 @@ export default function FleetPage() {
           </div>
         </AnimatedCard>
 
+        {/* Loading */}
+        {loading && (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-8 w-8 text-primary animate-spin" />
+          </div>
+        )}
+
         {/* Table */}
+        {!loading && (
         <AnimatedCard delay={0.25} className="overflow-hidden p-0">
           <div className="overflow-x-auto">
             <table className="data-table">
@@ -131,7 +145,6 @@ export default function FleetPage() {
                   <th>Capacity</th>
                   <th className="hidden lg:table-cell">Odometer</th>
                   <th>Status</th>
-                  <th className="hidden sm:table-cell">Last Service</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -143,7 +156,7 @@ export default function FleetPage() {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: index * 0.03, duration: 0.3 }}
                     className="group cursor-pointer"
-                    onClick={() => setSelectedVehicle(vehicle)}
+                    onClick={() => setSelectedVehicleIdx(index)}
                   >
                     <td>
                       <div className="flex items-center gap-3">
@@ -152,7 +165,7 @@ export default function FleetPage() {
                         </div>
                         <div>
                           <p className="font-semibold text-dark">{vehicle.name}</p>
-                          <p className="text-xs text-muted">{vehicle.model} · {vehicle.fuelType}</p>
+                          <p className="text-xs text-muted">{vehicle.model || vehicle.vehicle_type}</p>
                         </div>
                       </div>
                     </td>
@@ -161,19 +174,18 @@ export default function FleetPage() {
                         {vehicle.registration}
                       </span>
                     </td>
-                    <td className="hidden lg:table-cell text-muted text-sm">{vehicle.type}</td>
-                    <td className="font-semibold text-sm">{vehicle.capacity}</td>
+                    <td className="hidden lg:table-cell text-muted text-sm">{vehicle.vehicle_type}</td>
+                    <td className="font-semibold text-sm">{vehicle.capacity_kg} kg</td>
                     <td className="hidden lg:table-cell text-muted font-mono text-xs">
-                      {vehicle.odometer.toLocaleString()} km
+                      {vehicle.odometer_km.toLocaleString()} km
                     </td>
                     <td>
                       <StatusBadge status={vehicle.status} />
                     </td>
-                    <td className="hidden sm:table-cell text-muted text-xs">{vehicle.lastService}</td>
                     <td>
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button
-                          onClick={(e) => { e.stopPropagation(); setSelectedVehicle(vehicle); }}
+                          onClick={(e) => { e.stopPropagation(); setSelectedVehicleIdx(index); }}
                           className="p-1.5 rounded-lg hover:bg-gray-100 text-muted hover:text-dark transition-colors"
                         >
                           <Eye className="h-4 w-4" />
@@ -188,6 +200,11 @@ export default function FleetPage() {
                     </td>
                   </motion.tr>
                 ))}
+                {filteredVehicles.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="text-center py-12 text-muted">No vehicles found</td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -195,26 +212,20 @@ export default function FleetPage() {
           {/* Pagination */}
           <div className="flex items-center justify-between p-4 border-t border-border/50">
             <p className="text-xs text-muted">
-              Showing {filteredVehicles.length} of {vehicles.length} vehicles
+              Showing {filteredVehicles.length} of {vehicles?.length ?? 0} vehicles
             </p>
             <div className="flex items-center gap-1">
               <button className="p-2 rounded-lg hover:bg-gray-100 text-muted disabled:opacity-50" disabled>
                 <ChevronLeft className="h-4 w-4" />
               </button>
-              {[1].map((page) => (
-                <button
-                  key={page}
-                  className="w-8 h-8 rounded-lg bg-primary text-white text-xs font-semibold"
-                >
-                  {page}
-                </button>
-              ))}
+              <button className="w-8 h-8 rounded-lg bg-primary text-white text-xs font-semibold">1</button>
               <button className="p-2 rounded-lg hover:bg-gray-100 text-muted disabled:opacity-50" disabled>
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           </div>
         </AnimatedCard>
+        )}
 
         {/* Vehicle Detail Modal */}
         <AnimatePresence>
@@ -224,7 +235,7 @@ export default function FleetPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               className="modal-overlay"
-              onClick={() => setSelectedVehicle(null)}
+              onClick={() => setSelectedVehicleIdx(null)}
             >
               <motion.div
                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -234,7 +245,6 @@ export default function FleetPage() {
                 className="modal-content"
                 onClick={(e) => e.stopPropagation()}
               >
-                {/* Modal Header */}
                 <div className="flex items-center justify-between p-6 border-b border-border/50">
                   <div className="flex items-center gap-4">
                     <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
@@ -242,35 +252,29 @@ export default function FleetPage() {
                     </div>
                     <div>
                       <h2 className="text-xl font-bold text-dark">{selectedVehicle.name}</h2>
-                      <p className="text-sm text-muted">{selectedVehicle.id} · {selectedVehicle.model}</p>
+                      <p className="text-sm text-muted">{selectedVehicle.registration} · {selectedVehicle.model || selectedVehicle.vehicle_type}</p>
                     </div>
                   </div>
-                  <button
-                    onClick={() => setSelectedVehicle(null)}
-                    className="p-2 rounded-xl hover:bg-gray-100 transition-colors"
-                  >
+                  <button onClick={() => setSelectedVehicleIdx(null)} className="p-2 rounded-xl hover:bg-gray-100 transition-colors">
                     <X className="h-5 w-5 text-muted" />
                   </button>
                 </div>
 
-                {/* Modal Body */}
                 <div className="p-6">
-                  {/* Status & Quick Info */}
                   <div className="flex items-center gap-3 mb-6">
                     <StatusBadge status={selectedVehicle.status} />
                     <span className="text-sm text-muted">·</span>
-                    <span className="text-sm text-muted">{selectedVehicle.type}</span>
+                    <span className="text-sm text-muted">{selectedVehicle.vehicle_type}</span>
                     <span className="text-sm text-muted">·</span>
                     <span className="text-sm text-muted">{selectedVehicle.registration}</span>
                   </div>
 
-                  {/* Vehicle Info Grid */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                     {[
-                      { icon: <Gauge className="h-4 w-4" />, label: "Odometer", value: `${selectedVehicle.odometer.toLocaleString()} km` },
-                      { icon: <Fuel className="h-4 w-4" />, label: "Fuel Type", value: selectedVehicle.fuelType },
-                      { icon: <FileText className="h-4 w-4" />, label: "Capacity", value: selectedVehicle.capacity },
-                      { icon: <Calendar className="h-4 w-4" />, label: "Last Service", value: selectedVehicle.lastService },
+                      { icon: <Gauge className="h-4 w-4" />, label: "Odometer", value: `${selectedVehicle.odometer_km.toLocaleString()} km` },
+                      { icon: <Fuel className="h-4 w-4" />, label: "Fuel Level", value: `${selectedVehicle.fuel_level_percent}%` },
+                      { icon: <FileText className="h-4 w-4" />, label: "Capacity", value: `${selectedVehicle.capacity_kg} kg` },
+                      { icon: <Calendar className="h-4 w-4" />, label: "Created", value: new Date(selectedVehicle.created_at).toLocaleDateString() },
                     ].map((item) => (
                       <div key={item.label} className="p-4 bg-gray-50 rounded-xl">
                         <div className="flex items-center gap-2 text-muted mb-2">
@@ -282,65 +286,27 @@ export default function FleetPage() {
                     ))}
                   </div>
 
-                  {/* Maintenance Progress */}
                   <div className="mb-6">
                     <h4 className="text-sm font-semibold text-dark mb-3">Maintenance Health</h4>
                     <div className="space-y-3">
                       <div>
                         <div className="flex justify-between items-center mb-1.5">
-                          <span className="text-xs text-muted">Overall Health</span>
-                          <span className="text-xs font-semibold text-dark">85%</span>
+                          <span className="text-xs text-muted">Fuel Level</span>
+                          <span className="text-xs font-semibold text-dark">{selectedVehicle.fuel_level_percent}%</span>
                         </div>
-                        <ProgressBar value={85} color="success" />
+                        <ProgressBar value={selectedVehicle.fuel_level_percent} color={selectedVehicle.fuel_level_percent > 50 ? "success" : selectedVehicle.fuel_level_percent > 20 ? "warning" : "danger"} />
                       </div>
                       <div>
                         <div className="flex justify-between items-center mb-1.5">
-                          <span className="text-xs text-muted">Engine</span>
-                          <span className="text-xs font-semibold text-dark">92%</span>
+                          <span className="text-xs text-muted">Odometer</span>
+                          <span className="text-xs font-semibold text-dark">{selectedVehicle.odometer_km.toLocaleString()} km</span>
                         </div>
-                        <ProgressBar value={92} color="primary" />
+                        <ProgressBar value={Math.min(100, selectedVehicle.odometer_km / 1500)} color="primary" />
                       </div>
-                      <div>
-                        <div className="flex justify-between items-center mb-1.5">
-                          <span className="text-xs text-muted">Brakes</span>
-                          <span className="text-xs font-semibold text-dark">68%</span>
-                        </div>
-                        <ProgressBar value={68} color="warning" />
-                      </div>
-                      <div>
-                        <div className="flex justify-between items-center mb-1.5">
-                          <span className="text-xs text-muted">Tires</span>
-                          <span className="text-xs font-semibold text-dark">75%</span>
-                        </div>
-                        <ProgressBar value={75} color="primary" />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Recent Activity */}
-                  <div>
-                    <h4 className="text-sm font-semibold text-dark mb-3">Recent Activity</h4>
-                    <div className="space-y-3">
-                      {[
-                        { icon: <Route className="h-4 w-4" />, text: "Completed trip to Delhi", date: "Jul 8, 2026", color: "bg-success/10 text-success" },
-                        { icon: <Fuel className="h-4 w-4" />, text: "Refueled at IOCL Mumbai", date: "Jul 6, 2026", color: "bg-primary/10 text-primary" },
-                        { icon: <Wrench className="h-4 w-4" />, text: "Oil change service completed", date: "Jul 5, 2026", color: "bg-warning/10 text-warning" },
-                      ].map((activity, i) => (
-                        <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-gray-50/50">
-                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${activity.color}`}>
-                            {activity.icon}
-                          </div>
-                          <div className="flex-1">
-                            <p className="text-sm font-medium text-dark">{activity.text}</p>
-                            <p className="text-xs text-muted">{activity.date}</p>
-                          </div>
-                        </div>
-                      ))}
                     </div>
                   </div>
                 </div>
 
-                {/* Modal Footer */}
                 <div className="flex items-center justify-end gap-3 p-6 border-t border-border/50">
                   <Button variant="outline" size="sm">Edit Vehicle</Button>
                   <Button size="sm">Schedule Maintenance</Button>

@@ -4,13 +4,31 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from datetime import datetime, date, timedelta
+from passlib.context import CryptContext
 from app.database import SessionLocal, engine, Base
-from app.models import Vehicle, Driver, Trip, FuelLog, MaintenanceLog, FuelStation, VehicleType, VehicleStatus, TripStatus, DriverStatus, MaintenanceStatus
+from app.models import User, Vehicle, Driver, Trip, FuelLog, MaintenanceLog, FuelStation, VehicleType, VehicleStatus, TripStatus, DriverStatus, MaintenanceStatus
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
 def seed():
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
+
+    # ── Seed admin user ──────────────────────────────
+    if db.query(User).count() == 0:
+        print("Seeding admin user...")
+        admin = User(
+            email="admin@transitops.com",
+            full_name="Admin User",
+            hashed_password=pwd_context.hash("Admin@123"),
+            is_active=True,
+        )
+        db.add(admin)
+        db.commit()
+        print("  → admin@transitops.com / Admin@123")
+    else:
+        print("Users already exist. Skipping user seed.")
 
     if db.query(Vehicle).count() > 0:
         print("Database already seeded. Skipping.")
